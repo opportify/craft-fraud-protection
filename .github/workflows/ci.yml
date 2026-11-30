@@ -31,7 +31,7 @@ jobs:
         with:
           php-version: "8.2"
           # Extensions required by craftcms/cms
-          extensions: bcmath, curl, intl, mbstring, xml, zip
+          extensions: bcmath, curl, gd, intl, mbstring, xml, zip
           coverage: none
           tools: composer
 
@@ -64,7 +64,7 @@ jobs:
         uses: opportify/.github/.github/actions/setup-php@main
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: bcmath, curl, intl, mbstring, xml, zip
+          extensions: bcmath, curl, gd, intl, mbstring, xml, zip
           coverage: none
           tools: composer
 
