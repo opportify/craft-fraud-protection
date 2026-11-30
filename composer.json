@@ -1,0 +1,84 @@
+{
+    "name": "opportify/craft-fraud-protection",
+    "description": "Opportify Fraud Protection for Craft CMS: risk scoring for user registrations, Formie and Contact Form submissions.",
+    "type": "craft-plugin",
+    "keywords": [
+        "craft",
+        "cms",
+        "craftcms",
+        "craft-plugin",
+        "opportify",
+        "fraud",
+        "fraud-protection",
+        "spam",
+        "registration",
+        "formie"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Opportify",
+            "homepage": "https://www.opportify.ai"
+        }
+    ],
+    "homepage": "https://www.opportify.ai",
+    "support": {
+        "email": "web@opportify.ai",
+        "issues": "https://github.com/opportify/integrations-craft/issues",
+        "source": "https://github.com/opportify/integrations-craft",
+        "docs": "https://github.com/opportify/integrations-craft/blob/main/README.md"
+    },
+    "require": {
+        "php": "^8.2",
+        "craftcms/cms": "^5.0.0"
+    },
+    "require-dev": {
+        "craftcms/contact-form": "^3.0",
+        "craftcms/phpstan": "dev-main",
+        "laravel/pint": "^1.18",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5",
+        "verbb/formie": "^3.0 || ^4.0"
+    },
+    "suggest": {
+        "craftcms/contact-form": "Screen Contact Form submissions with Fraud Protection.",
+        "verbb/formie": "Screen Formie submissions with the Opportify Fraud Protection captcha integration."
+    },
+    "autoload": {
+        "psr-4": {
+            "opportify\\fraudprotection\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "opportify\\fraudprotection\\tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "craftcms/plugin-installer": true,
+            "php-http/discovery": false,
+            "yiisoft/yii2-composer": true
+        },
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.2.0"
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "name": "Opportify Fraud Protection",
+        "handle": "opportify-fraud-protection",
+        "class": "opportify\\fraudprotection\\Plugin",
+        "developer": "Opportify",
+        "developerUrl": "https://www.opportify.ai",
+        "documentationUrl": "https://github.com/opportify/integrations-craft/blob/main/README.md",
+        "changelogUrl": "https://raw.githubusercontent.com/opportify/integrations-craft/main/CHANGELOG.md"
+    },
+    "scripts": {
+        "fix": "pint",
+        "lint": "pint --test",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit"
+    }
+}

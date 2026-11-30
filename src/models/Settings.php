@@ -1,0 +1,112 @@
+<?php
+
+namespace opportify\fraudprotection\models;
+
+use Craft;
+use craft\base\Model;
+use craft\behaviors\EnvAttributeParserBehavior;
+use craft\helpers\App;
+use opportify\fraudprotection\screening\RiskLevel;
+
+/**
+ * Plugin settings.
+ *
+ * Every setting can also be set in `config/opportify-fraud-protection.php`,
+ * which overrides the control panel value.
+ */
+class Settings extends Model
+{
+    /**
+     * Opportify API key. Use an environment variable reference such as
+     * `$OPPORTIFY_API_KEY` so the key stays out of project config.
+     */
+    public string $apiKey = '';
+
+    /** Screen new front-end user registrations. */
+    public bool $screenRegistrations = true;
+
+    /** Screen Contact Form submissions (when the Contact Form plugin is installed). */
+    public bool $screenContactForm = true;
+
+    /**
+     * Stop submissions at or above {@see $riskThreshold}. When false the
+     * plugin only scores and logs (monitor mode).
+     */
+    public bool $blockingEnabled = false;
+
+    /**
+     * Lowest risk level that is flagged, or blocked when blocking is on.
+     * One of `lowest`, `low`, `medium`, `high`, `highest`.
+     */
+    public string $riskThreshold = 'highest';
+
+    /** Error shown to a visitor whose registration is blocked. */
+    public string $blockedMessage = 'We could not process your request. Please contact us if you think this is a mistake.';
+
+    /** Seconds to wait for the API before letting the submission through. */
+    public float $timeout = 3.0;
+
+    /** Write one line per screening (outcome, level, score, factor codes; no personal data) to `storage/logs/opportify-fraud-protection-*.log`. */
+    public bool $logResults = true;
+
+    /**
+     * The API key with environment variables resolved.
+     */
+    public function getApiKey(): string
+    {
+        return trim((string) App::parseEnv($this->apiKey));
+    }
+
+    /**
+     * Whether the API key is a literal value rather than an environment
+     * variable reference.
+     */
+    public function isApiKeyLiteral(): bool
+    {
+        $key = trim($this->apiKey);
+
+        return $key !== '' && ! str_starts_with($key, '$');
+    }
+
+    public function getRiskThreshold(): RiskLevel
+    {
+        return RiskLevel::fromApi($this->riskThreshold) ?? RiskLevel::Highest;
+    }
+
+    public function attributeLabels(): array
+    {
+        return [
+            'apiKey' => Craft::t('opportify-fraud-protection', 'API Key'),
+            'riskThreshold' => Craft::t('opportify-fraud-protection', 'Risk level'),
+            'blockedMessage' => Craft::t('opportify-fraud-protection', 'Blocked registration message'),
+            'timeout' => Craft::t('opportify-fraud-protection', 'Timeout'),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function defineBehaviors(): array
+    {
+        return array_merge(parent::defineBehaviors(), [
+            'parser' => [
+                'class' => EnvAttributeParserBehavior::class,
+                'attributes' => ['apiKey'],
+            ],
+        ]);
+    }
+
+    /**
+     * @return array<int, mixed>
+     */
+    protected function defineRules(): array
+    {
+        return array_merge(parent::defineRules(), [
+            [['apiKey', 'blockedMessage', 'riskThreshold'], 'trim'],
+            [['blockedMessage'], 'required'],
+            [['riskThreshold'], 'in', 'range' => array_keys(RiskLevel::options())],
+            [['timeout'], 'number', 'min' => 1, 'max' => 10],
+            [['screenRegistrations', 'screenContactForm', 'blockingEnabled', 'logResults'], 'boolean'],
+        ]);
+    }
+}

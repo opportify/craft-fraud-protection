@@ -1,0 +1,105 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% set t = 'opportify-fraud-protection' %}
+
+{{ forms.autosuggestField({
+    label: 'API Key'|t(t),
+    instructions: 'Your Opportify API key. Use an environment variable reference such as `$OPPORTIFY_API_KEY` so the key is not stored in project config. Find your key in the [Opportify dashboard](https://www.opportify.ai).'|t(t),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: settings.apiKey,
+    suggestEnvVars: true,
+    errors: settings.getErrors('apiKey'),
+    warning: settings.isApiKeyLiteral()
+        ? 'This key will be saved in project config. Store it in an environment variable and enter the variable name instead.'|t(t)
+        : null,
+}) }}
+
+<hr>
+
+<h2>{{ 'What to screen'|t(t) }}</h2>
+
+{{ forms.lightswitchField({
+    label: 'User registrations'|t(t),
+    instructions: 'Screen new accounts created from front-end registration forms (`users/save-user`). Accounts created in the control panel are not screened.'|t(t),
+    id: 'screenRegistrations',
+    name: 'screenRegistrations',
+    on: settings.screenRegistrations,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Contact Form submissions'|t(t),
+    instructions: contactFormInstalled
+        ? 'Screen submissions of the Contact Form plugin.'|t(t)
+        : 'Screen submissions of the Contact Form plugin. The Contact Form plugin is not installed.'|t(t),
+    id: 'screenContactForm',
+    name: 'screenContactForm',
+    on: settings.screenContactForm,
+    disabled: not contactFormInstalled,
+}) }}
+
+{% if formieInstalled %}
+    <p class="light">
+        {{ 'Formie: enable “Opportify Fraud Protection” under Formie → Settings → Captchas, then turn it on in each form’s spam settings.'|t(t) }}
+    </p>
+{% endif %}
+
+<hr>
+
+<h2>{{ 'Risk handling'|t(t) }}</h2>
+
+<p>{{ 'Fraud Protection results are advisory risk signals. By default the plugin only scores and logs submissions. Turn on blocking to stop submissions at or above the risk level you choose. If the API cannot be reached, submissions are always allowed.'|t(t) }}</p>
+
+{{ forms.selectField({
+    label: 'Risk level'|t(t),
+    instructions: 'Submissions at or above this level are flagged in the log, or blocked when blocking is on.'|t(t),
+    id: 'riskThreshold',
+    name: 'riskThreshold',
+    options: riskLevels,
+    value: settings.riskThreshold,
+    errors: settings.getErrors('riskThreshold'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Block risky submissions'|t(t),
+    instructions: 'Off: score and log only. On: block registrations and Contact Form submissions, and mark Formie submissions as spam, when they reach the risk level above.'|t(t),
+    id: 'blockingEnabled',
+    name: 'blockingEnabled',
+    on: settings.blockingEnabled,
+}) }}
+
+{{ forms.textField({
+    label: 'Blocked registration message'|t(t),
+    instructions: 'Shown on the email field when a registration is blocked. Translatable in the `site` category.'|t(t),
+    id: 'blockedMessage',
+    name: 'blockedMessage',
+    value: settings.blockedMessage,
+    errors: settings.getErrors('blockedMessage'),
+    required: true,
+}) }}
+
+<hr>
+
+<h2>{{ 'Advanced'|t(t) }}</h2>
+
+{{ forms.textField({
+    label: 'Timeout'|t(t),
+    instructions: 'Seconds to wait for the API (1–10). After this the submission is allowed.'|t(t),
+    id: 'timeout',
+    name: 'timeout',
+    type: 'number',
+    min: 1,
+    max: 10,
+    step: 0.5,
+    size: 5,
+    value: settings.timeout,
+    errors: settings.getErrors('timeout'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Log results'|t(t),
+    instructions: 'Write one line per screening (outcome, risk level, score and factor codes, no personal data) to `storage/logs/opportify-fraud-protection-*.log`.'|t(t),
+    id: 'logResults',
+    name: 'logResults',
+    on: settings.logResults,
+}) }}

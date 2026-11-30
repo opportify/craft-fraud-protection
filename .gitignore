@@ -19,3 +19,4 @@ Thumbs.db
 # Local environment files
 .env
 .env.*
+.phpstan-cache/

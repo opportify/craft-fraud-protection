@@ -1,0 +1,84 @@
+<?php
+
+namespace opportify\fraudprotection\tests\Unit;
+
+use opportify\fraudprotection\helpers\FieldMapper;
+use opportify\fraudprotection\screening\ScreeningRequest;
+use opportify\fraudprotection\screening\SubmissionType;
+use PHPUnit\Framework\TestCase;
+
+final class FieldMapperTest extends TestCase
+{
+    public function test_maps_fields_by_type_and_handle(): void
+    {
+        $name = new class () {
+            public ?string $firstName = 'Jane';
+
+            public ?string $lastName = 'Doe';
+
+            public function __toString(): string
+            {
+                return 'Jane Doe';
+            }
+        };
+
+        $address = (object) [
+            'address1' => '1 Main St',
+            'address2' => null,
+            'city' => 'Springfield',
+            'state' => 'IL',
+            'zip' => '62701',
+            'country' => 'US',
+        ];
+
+        $request = new ScreeningRequest(SubmissionType::ContactForm);
+
+        FieldMapper::apply($request, [
+            ['type' => 'Name', 'handle' => 'yourName', 'value' => $name],
+            ['type' => 'Email', 'handle' => 'emailAddress', 'value' => 'jane@example.com'],
+            ['type' => 'Email', 'handle' => 'secondEmail', 'value' => 'other@example.com'],
+            ['type' => 'Phone', 'handle' => 'phone', 'value' => '+1 555 0100'],
+            ['type' => 'Address', 'handle' => 'address', 'value' => $address],
+            ['type' => 'SingleLineText', 'handle' => 'Company', 'value' => 'Acme'],
+            ['type' => 'SingleLineText', 'handle' => 'favouriteColour', 'value' => 'blue'],
+            ['type' => 'MultiLineText', 'handle' => 'message', 'value' => 'Hello there'],
+            ['type' => 'Dropdown', 'handle' => 'subject', 'value' => 'ignored: not a text field'],
+        ]);
+
+        $this->assertSame([
+            'email' => 'jane@example.com',
+            'firstName' => 'Jane',
+            'lastName' => 'Doe',
+            'fullName' => 'Jane Doe',
+            'phone1' => '+1 555 0100',
+            'companyName' => 'Acme',
+            'message' => 'Hello there',
+            'address1' => '1 Main St',
+            'city' => 'Springfield',
+            'region' => 'IL',
+            'country' => 'US',
+            'postalCode' => '62701',
+            'submissionType' => 'contactForm',
+        ], $request->toPayload());
+    }
+
+    public function test_single_field_name_fills_full_name(): void
+    {
+        $request = new ScreeningRequest(SubmissionType::ContactForm);
+
+        FieldMapper::apply($request, [['type' => 'Name', 'handle' => 'name', 'value' => 'Jane Doe']]);
+
+        $this->assertSame('Jane Doe', $request->fullName);
+        $this->assertNull($request->firstName);
+    }
+
+    public function test_values_already_on_the_request_are_kept(): void
+    {
+        $request = new ScreeningRequest(SubmissionType::ContactForm);
+        $request->email = 'first@example.com';
+
+        FieldMapper::apply($request, [['type' => 'Email', 'handle' => 'email', 'value' => 'second@example.com']]);
+
+        $this->assertSame('first@example.com', $request->email);
+    }
+}

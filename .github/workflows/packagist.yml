@@ -1,0 +1,37 @@
+name: Update Packagist on Release
+
+# Tells Packagist about a new release so `composer require` sees it right away.
+# Needs the PACKAGIST_USERNAME and PACKAGIST_API_TOKEN repository secrets
+# (the safe API token is enough). https://packagist.org/apidoc
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  update-packagist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Packagist
+        env:
+          PACKAGIST_USERNAME: ${{ secrets.PACKAGIST_USERNAME }}
+          PACKAGIST_API_TOKEN: ${{ secrets.PACKAGIST_API_TOKEN }}
+          REPOSITORY_URL: https://github.com/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PACKAGIST_USERNAME}" ] || [ -z "${PACKAGIST_API_TOKEN}" ]; then
+            echo "::warning::Packagist secrets are not set; skipping."
+            exit 0
+          fi
+          status=$(curl -s -o /dev/null -w "%{http_code}" -X POST "https://packagist.org/api/update-package" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${PACKAGIST_USERNAME}:${PACKAGIST_API_TOKEN}" \
+            -d "{\"repository\":{\"url\":\"${REPOSITORY_URL}\"}}")
+          if [ "${status}" != "200" ] && [ "${status}" != "202" ]; then
+            echo "::error::Packagist update failed with HTTP ${status}"
+            exit 1
+          fi
+          echo "Packagist update triggered."
