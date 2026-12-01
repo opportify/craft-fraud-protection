@@ -1,7 +1,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/opportify/craft-fraud-protection/ci.yml?label=ci&style=for-the-badge&labelColor=115e5c)](https://github.com/opportify/craft-fraud-protection/actions/workflows/ci.yml)
 [![Packagist Version](https://img.shields.io/packagist/v/opportify/craft-fraud-protection?style=for-the-badge&labelColor=115e5c)](https://packagist.org/packages/opportify/craft-fraud-protection)
 [![Craft CMS](https://img.shields.io/badge/craft%20cms-5-e5422b?style=for-the-badge&labelColor=115e5c)](https://craftcms.com)
-[![License](https://img.shields.io/github/license/opportify/craft-fraud-protection?color=9cf&style=for-the-badge&labelColor=115e5c)](https://github.com/opportify/craft-fraud-protection/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/opportify/craft-fraud-protection?color=9cf&style=for-the-badge&labelColor=115e5c)](https://github.com/opportify/craft-fraud-protection/blob/main/LICENSE.txt)
 
 # Opportify Fraud Protection for Craft CMS
 
@@ -28,6 +28,7 @@
 - [Logs](#logs)
 - [Events](#events)
 - [Development](#development)
+- [Releasing](#releasing)
 - [Support](#support)
 - [License](#license)
 
@@ -370,6 +371,21 @@ composer phpstan    # PHPStan with Craft's stubs
 composer lint       # Code style (Laravel Pint, PSR-12)
 ```
 
+## Releasing
+
+Versions follow [Semantic Versioning](https://semver.org/), and the Git tag is the version: `composer.json` has no `version` field.
+
+1. In a pull request, rename the `## Unreleased` heading in `CHANGELOG.md` to `## X.Y.Z - YYYY-MM-DD`, using the release date. The Craft Plugin Store reads release notes from this heading format.
+2. After the pull request is merged, tag the merge commit on `main` with the version, without a prefix, and push the tag:
+
+    ```shell
+    git checkout main && git pull
+    git tag X.Y.Z
+    git push origin X.Y.Z
+    ```
+
+3. Publish a GitHub Release for the tag. The Craft Plugin Store and Packagist pick up new tags automatically; publishing the release also runs the workflow that notifies Packagist right away.
+
 ## Support
 
 - Documentation: [opportify.ai/docs](https://www.opportify.ai/docs)
@@ -379,4 +395,4 @@ composer lint       # Code style (Laravel Pint, PSR-12)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE.txt)
