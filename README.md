@@ -122,7 +122,7 @@ return [
 | `timeout` | `3.0` | Seconds to wait for the API before letting the submission through. |
 | `logResults` | `true` | Write one line per screening to the plugin's log file. |
 | `browserSignalsEnabled` | `false` | Load the Opportify browser script on front-end pages. Accepts `true`, `false` or an environment variable reference. See [Browser Signals](#browser-signals). |
-| `browserSignalsPublicKey` | none | Your Opportify public key (`pk_live_...` or `pk_test_...`), or an environment variable reference such as `$OPPORTIFY_PUBLIC_KEY`. |
+| `browserSignalsPublicKey` | none | Your Opportify public key (starts with `pk_`), or an environment variable reference such as `$OPPORTIFY_PUBLIC_KEY`. |
 
 ## What Gets Screened
 
@@ -235,16 +235,16 @@ Browser signals are off by default. When you turn them on, the plugin loads the 
 The plugin loads the script with submit interception turned off, so it never submits or changes your forms:
 
 ```html
-<script src="https://cdn.opportify.ai/f/v1.3.8.min.js" data-opportify-key="pk_live_..." data-opty-intercept="disabled" async></script>
+<script src="https://cdn.opportify.ai/f/v1.3.8.min.js" data-opportify-key="pk_..." data-opty-intercept="disabled" async></script>
 ```
 
 It is registered through Craft's View API on front-end page requests only. Control panel pages, previews and console requests do not load it. If the token is missing, for example because the script was blocked or the visitor has JavaScript turned off, the submission is screened without it as before.
 
 ### Setup
 
-1. In the [Opportify dashboard](https://app.opportify.ai), copy your **public key** (`pk_live_...`, or `pk_test_...` for testing).
+1. In the [Opportify dashboard](https://app.opportify.ai), copy your **public key** (it starts with `pk_`).
 2. **Add your site's domain to the allowed domains** in the Opportify dashboard. The script only works on allowed domains. Add every hostname visitors use, such as `example.com` and `www.example.com`.
-3. Add the public key to `.env`, for example `OPPORTIFY_PUBLIC_KEY="pk_live_..."`.
+3. Add the public key to `.env`, for example `OPPORTIFY_PUBLIC_KEY="pk_..."`.
 4. In **Settings → Plugins → Opportify Fraud Protection → Browser signals**, set **Enable browser signals** to **Yes** and enter `$OPPORTIFY_PUBLIC_KEY` as the **Public key**. The public key is not a secret, but an environment variable makes it easy to use a test key outside production. The enable setting accepts an environment variable too.
 5. Check that your front-end templates output `{% head %}` or a `</head>` tag (Craft adds the script there), then load a page with a form and confirm in your browser's developer tools that the script loads and the form contains the `opportifyToken` field.
 

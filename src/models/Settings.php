@@ -77,7 +77,7 @@ class Settings extends Model
     public bool|string|null $browserSignalsEnabled = false;
 
     /**
-     * Opportify public key (`pk_live_...` or `pk_test_...`) for the browser
+     * Opportify public key (starts with `pk_`) for the browser
      * script. Accepts an environment variable reference or an alias.
      * Null (an unset environment variable) means “not configured”.
      */
@@ -123,7 +123,7 @@ class Settings extends Model
      */
     public static function isValidPublicKey(string $key): bool
     {
-        return preg_match('/^pk_(live|test)_[A-Za-z0-9_-]+$/', $key) === 1;
+        return preg_match('/^pk_[A-Za-z0-9_-]+$/', $key) === 1;
     }
 
     /**
@@ -139,7 +139,7 @@ class Settings extends Model
         if ($key === '') {
             $this->addError($attribute, Craft::t('opportify-fraud-protection', 'Enter your public key to turn on browser signals.'));
         } elseif (! self::isValidPublicKey($key)) {
-            $this->addError($attribute, Craft::t('opportify-fraud-protection', 'The public key must start with `pk_live_` or `pk_test_`.'));
+            $this->addError($attribute, Craft::t('opportify-fraud-protection', 'The public key must start with `pk_`.'));
         }
     }
 

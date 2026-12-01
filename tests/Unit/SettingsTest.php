@@ -65,7 +65,9 @@ final class SettingsTest extends TestCase
         $this->assertTrue(Settings::isValidPublicKey('pk_live_abc123'));
         $this->assertTrue(Settings::isValidPublicKey('pk_test_A-b_9'));
         $this->assertFalse(Settings::isValidPublicKey(''));
-        $this->assertFalse(Settings::isValidPublicKey('pk_live_'));
+        $this->assertTrue(Settings::isValidPublicKey('pk_0a1B2c3D4e5F6a7B8c9D'));
+        $this->assertFalse(Settings::isValidPublicKey('pk_'));
+        $this->assertFalse(Settings::isValidPublicKey('pk 0a1b2c'));
         $this->assertFalse(Settings::isValidPublicKey('sk_live_abc123'));
         $this->assertFalse(Settings::isValidPublicKey('pk_live_abc" onload="x'));
     }
