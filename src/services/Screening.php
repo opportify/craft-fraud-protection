@@ -66,7 +66,7 @@ class Screening extends Component
         $request = new ScreeningRequest($type);
         $web = Craft::$app->getRequest();
 
-        if (! $web instanceof Request || ! self::isVisitorRequest($web)) {
+        if (! $web instanceof Request || ! self::isVisitorWebRequest($web)) {
             return $request;
         }
 
@@ -98,8 +98,10 @@ class Screening extends Component
      * and the submission should continue.
      *
      * @param  string  $source  Where the submission came from, passed to event listeners.
+     * @param  bool|null  $blockingEnabled  Whether a result at or above the risk level blocks the
+     *                                      submission. Null uses the “Block risky submissions” setting.
      */
-    public function screen(ScreeningRequest $request, string $source = 'custom'): Decision
+    public function screen(ScreeningRequest $request, string $source = 'custom', ?bool $blockingEnabled = null): Decision
     {
         $settings = $this->settings();
 
@@ -112,7 +114,7 @@ class Screening extends Component
             ! $before->isValid => Decision::skipped('event'),
             $settings->getApiKey() === '' => Decision::skipped('no_api_key'),
             ! $request->isScreenable() => Decision::skipped('no_email_or_ip'),
-            default => $this->callApi($request, $settings),
+            default => $this->callApi($request, $settings, $blockingEnabled ?? $settings->blockingEnabled),
         };
 
         if ($this->hasEventHandlers(self::EVENT_AFTER_SCREEN)) {
@@ -136,7 +138,19 @@ class Screening extends Component
         return Craft::t('site', $this->settings()->blockedMessage);
     }
 
-    private function callApi(ScreeningRequest $request, Settings $settings): Decision
+    /**
+     * Whether the current request was made by the visitor whose submission is
+     * screened: a front-end site web request, not a console or control panel
+     * request, and not an admin impersonating a user.
+     */
+    public function isVisitorRequest(): bool
+    {
+        $web = Craft::$app->getRequest();
+
+        return $web instanceof Request && self::isVisitorWebRequest($web);
+    }
+
+    private function callApi(ScreeningRequest $request, Settings $settings, bool $blockingEnabled): Decision
     {
         try {
             $result = $this->client($settings)->analyze($request->toPayload());
@@ -147,15 +161,10 @@ class Screening extends Component
             return Decision::error($e->reasonCode());
         }
 
-        return (new DecisionPolicy($settings->blockingEnabled, $settings->getRiskThreshold()))->decide($result);
+        return (new DecisionPolicy($blockingEnabled, $settings->getRiskThreshold()))->decide($result);
     }
 
-    /**
-     * Whether the current request was made by the visitor whose submission is
-     * screened: a front-end site request, not a console or control panel
-     * request, and not an admin impersonating a user.
-     */
-    private static function isVisitorRequest(Request $web): bool
+    private static function isVisitorWebRequest(Request $web): bool
     {
         if ($web->getIsConsoleRequest() || ! $web->getIsSiteRequest()) {
             return false;

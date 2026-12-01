@@ -1,0 +1,48 @@
+{# Latest Fraud Protection result of a Commerce order, shown in the order's details pane. #}
+{% set t = 'opportify-fraud-protection' %}
+{% set outcomes = {
+    allowed: 'Allowed'|t(t),
+    flagged: 'Flagged'|t(t),
+    blocked: 'Blocked'|t(t),
+    skipped: 'Not screened'|t(t),
+    error: 'Not screened (API error)'|t(t),
+} %}
+
+<fieldset id="opportify-fraud-protection" class="meta read-only">
+    <legend class="h6">{{ 'Fraud Protection'|t(t) }}</legend>
+
+    <div class="data">
+        <h5 class="heading">{{ 'Outcome'|t(t) }}</h5>
+        <div class="value">{{ outcomes[result.outcome] ?? result.outcome }}</div>
+    </div>
+
+    {% if result.level %}
+        <div class="data">
+            <h5 class="heading">{{ 'Risk level'|t(t) }}</h5>
+            <div class="value">{{ result.level|capitalize }}</div>
+        </div>
+    {% endif %}
+
+    {% if result.score is not null %}
+        <div class="data">
+            <h5 class="heading">{{ 'Score'|t(t) }}</h5>
+            <div class="value">{{ result.score }}</div>
+        </div>
+    {% endif %}
+
+    {% if result.factors is not empty %}
+        <div class="data">
+            <h5 class="heading">{{ 'Top factors'|t(t) }}</h5>
+            <div class="value"><code>{{ result.factors|join(', ') }}</code></div>
+        </div>
+    {% endif %}
+
+    {% if result.reason %}
+        <div class="data">
+            <h5 class="heading">{{ 'Reason'|t(t) }}</h5>
+            <div class="value"><code>{{ result.reason }}</code></div>
+        </div>
+    {% endif %}
+
+    <p class="light smalltext">{{ 'Advisory risk signals from the latest checkout attempt.'|t(t) }}</p>
+</fieldset>

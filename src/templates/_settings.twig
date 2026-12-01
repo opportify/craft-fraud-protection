@@ -38,6 +38,39 @@
     disabled: not contactFormInstalled,
 }) }}
 
+{{ forms.lightswitchField({
+    label: 'Freeform submissions'|t(t),
+    instructions: freeformInstalled
+        ? 'Screen Freeform submissions after Freeform validates them and before they are saved.'|t(t)
+        : 'Screen Freeform submissions after Freeform validates them and before they are saved. The Freeform plugin is not installed.'|t(t),
+    id: 'screenFreeform',
+    name: 'screenFreeform',
+    on: settings.screenFreeform,
+    disabled: not freeformInstalled,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Wheel Form submissions'|t(t),
+    instructions: wheelFormInstalled
+        ? 'Screen Wheel Form submissions after Wheel Form validates them and before they are saved or emailed.'|t(t)
+        : 'Screen Wheel Form submissions after Wheel Form validates them and before they are saved or emailed. The Wheel Form plugin is not installed.'|t(t),
+    id: 'screenWheelForm',
+    name: 'screenWheelForm',
+    on: settings.screenWheelForm,
+    disabled: not wheelFormInstalled,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Commerce checkouts'|t(t),
+    instructions: commerceInstalled
+        ? 'Screen orders when the customer submits payment, before the payment gateway is called. The result is shown on the order page in the control panel.'|t(t)
+        : 'Screen orders when the customer submits payment, before the payment gateway is called. The Commerce plugin is not installed.'|t(t),
+    id: 'screenCommerceCheckouts',
+    name: 'screenCommerceCheckouts',
+    on: settings.screenCommerceCheckouts,
+    disabled: not commerceInstalled,
+}) }}
+
 {% if formieInstalled %}
     <p class="light">
         {{ 'Formie: enable “Opportify Fraud Protection” under Formie → Settings → Captchas, then turn it on in each form’s spam settings.'|t(t) }}
@@ -62,15 +95,24 @@
 
 {{ forms.lightswitchField({
     label: 'Block risky submissions'|t(t),
-    instructions: 'Off: score and log only. On: block registrations and Contact Form submissions, and mark Formie submissions as spam, when they reach the risk level above.'|t(t),
+    instructions: 'Off: score and log only. On: block registrations, Contact Form, Freeform and Wheel Form submissions, and mark Formie submissions as spam, when they reach the risk level above. Commerce checkouts have their own setting.'|t(t),
     id: 'blockingEnabled',
     name: 'blockingEnabled',
     on: settings.blockingEnabled,
 }) }}
 
+{{ forms.lightswitchField({
+    label: 'Block risky Commerce checkouts'|t(t),
+    instructions: 'Off: score and record the result on the order only. On: stop the payment, before the gateway is called, when the order reaches the risk level above. The customer sees the blocked message as the payment error.'|t(t),
+    id: 'blockCommerceCheckouts',
+    name: 'blockCommerceCheckouts',
+    on: settings.blockCommerceCheckouts,
+    disabled: not commerceInstalled,
+}) }}
+
 {{ forms.textField({
-    label: 'Blocked registration message'|t(t),
-    instructions: 'Shown on the email field when a registration is blocked. Translatable in the `site` category.'|t(t),
+    label: 'Blocked message'|t(t),
+    instructions: 'Shown on the email field of a blocked registration, as the form error of a blocked Freeform or Wheel Form submission, and as the payment error of a blocked checkout. Translatable in the `site` category.'|t(t),
     id: 'blockedMessage',
     name: 'blockedMessage',
     value: settings.blockedMessage,

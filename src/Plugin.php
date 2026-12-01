@@ -6,9 +6,12 @@ use Craft;
 use craft\base\Model;
 use craft\base\Plugin as BasePlugin;
 use craft\log\MonologTarget;
+use opportify\fraudprotection\integrations\commerce\Checkout as CommerceCheckout;
 use opportify\fraudprotection\integrations\ContactForm;
 use opportify\fraudprotection\integrations\formie\OpportifyCaptcha;
+use opportify\fraudprotection\integrations\Freeform;
 use opportify\fraudprotection\integrations\UserRegistration;
+use opportify\fraudprotection\integrations\WheelForm;
 use opportify\fraudprotection\models\Settings;
 use opportify\fraudprotection\screening\RiskLevel;
 use opportify\fraudprotection\services\Screening;
@@ -75,6 +78,9 @@ class Plugin extends BasePlugin
             'riskLevels' => RiskLevel::options(),
             'contactFormInstalled' => Craft::$app->getPlugins()->isPluginEnabled('contact-form'),
             'formieInstalled' => Craft::$app->getPlugins()->isPluginEnabled('formie'),
+            'freeformInstalled' => Craft::$app->getPlugins()->isPluginEnabled(Freeform::PLUGIN_HANDLE),
+            'wheelFormInstalled' => Craft::$app->getPlugins()->isPluginEnabled(WheelForm::PLUGIN_HANDLE),
+            'commerceInstalled' => Craft::$app->getPlugins()->isPluginEnabled(CommerceCheckout::PLUGIN_HANDLE),
         ]);
     }
 
@@ -84,6 +90,7 @@ class Plugin extends BasePlugin
         BrowserSignals::register();
 
         $plugins = Craft::$app->getPlugins();
+        $isPluginEnabled = static fn (string $handle): bool => $plugins->isPluginEnabled($handle);
 
         if ($plugins->isPluginEnabled('contact-form') && class_exists(\craft\contactform\Mailer::class)) {
             ContactForm::register();
@@ -97,6 +104,19 @@ class Plugin extends BasePlugin
                     $event->captchas[] = OpportifyCaptcha::class;
                 },
             );
+        }
+
+        // Each integration references its plugin's classes only when that plugin is enabled.
+        if (Freeform::isAvailable($isPluginEnabled)) {
+            Freeform::register();
+        }
+
+        if (WheelForm::isAvailable($isPluginEnabled)) {
+            WheelForm::register();
+        }
+
+        if (CommerceCheckout::isAvailable($isPluginEnabled)) {
+            CommerceCheckout::register();
         }
     }
 

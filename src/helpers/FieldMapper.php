@@ -8,15 +8,17 @@ use opportify\fraudprotection\screening\ScreeningRequest;
  * Maps form builder fields to screening request properties.
  *
  * Fields are matched by field type first (Email, Name, Phone, Address,
- * MultiLineText), then by handle for plain text fields (`subject`,
- * `company`/`companyName`, `website`, `username`). A second Phone field
- * fills `phone2`. The first match for each property
- * wins; properties already set on the request are kept.
+ * MultiLineText, Website), then by handle for plain text fields (see
+ * {@see HANDLES}). A second Phone field fills `phone2`. The first match for
+ * each property wins; properties already set on the request are kept.
+ *
+ * Form builders without composite name or address fields (Freeform, Wheel
+ * Form) are covered by the name and address handles.
  */
 final class FieldMapper
 {
     /** Plain text field handles (lowercase) and the property they fill. */
-    private const HANDLES = [
+    public const HANDLES = [
         'subject' => 'subject',
         'company' => 'companyName',
         'companyname' => 'companyName',
@@ -24,6 +26,22 @@ final class FieldMapper
         'website' => 'website',
         'url' => 'website',
         'username' => 'username',
+        'firstname' => 'firstName',
+        'lastname' => 'lastName',
+        'name' => 'fullName',
+        'fullname' => 'fullName',
+        'address' => 'address1',
+        'address1' => 'address1',
+        'address2' => 'address2',
+        'city' => 'city',
+        'state' => 'region',
+        'region' => 'region',
+        'province' => 'region',
+        'zip' => 'postalCode',
+        'zipcode' => 'postalCode',
+        'postcode' => 'postalCode',
+        'postalcode' => 'postalCode',
+        'country' => 'country',
     ];
 
     /**
@@ -52,6 +70,9 @@ final class FieldMapper
                     break;
                 case 'MultiLineText':
                     self::set($request, 'message', $value);
+                    break;
+                case 'Website':
+                    self::set($request, 'website', $value);
                     break;
                 case 'SingleLineText':
                     $property = self::HANDLES[strtolower($field['handle'])] ?? null;

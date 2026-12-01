@@ -28,6 +28,22 @@ class Settings extends Model
     /** Screen Contact Form submissions (when the Contact Form plugin is installed). */
     public bool $screenContactForm = true;
 
+    /** Screen Freeform submissions (when the Freeform plugin is installed). */
+    public bool $screenFreeform = true;
+
+    /** Screen Wheel Form submissions (when the Wheel Form plugin is installed). */
+    public bool $screenWheelForm = true;
+
+    /** Screen Craft Commerce checkouts (when the Commerce plugin is installed). */
+    public bool $screenCommerceCheckouts = true;
+
+    /**
+     * Stop Commerce payments at or above {@see $riskThreshold}. Independent of
+     * {@see $blockingEnabled}, so checkouts stay in monitor mode until this is
+     * turned on.
+     */
+    public bool $blockCommerceCheckouts = false;
+
     /**
      * Stop submissions at or above {@see $riskThreshold}. When false the
      * plugin only scores and logs (monitor mode).
@@ -40,7 +56,7 @@ class Settings extends Model
      */
     public string $riskThreshold = 'highest';
 
-    /** Error shown to a visitor whose registration is blocked. */
+    /** Error shown to a visitor whose registration, form submission or payment is blocked. */
     public string $blockedMessage = 'We could not process your request. Please contact us if you think this is a mistake.';
 
     /** Seconds to wait for the API before letting the submission through. */
@@ -132,7 +148,7 @@ class Settings extends Model
         return [
             'apiKey' => Craft::t('opportify-fraud-protection', 'API Key'),
             'riskThreshold' => Craft::t('opportify-fraud-protection', 'Risk level'),
-            'blockedMessage' => Craft::t('opportify-fraud-protection', 'Blocked registration message'),
+            'blockedMessage' => Craft::t('opportify-fraud-protection', 'Blocked message'),
             'timeout' => Craft::t('opportify-fraud-protection', 'Timeout'),
             'browserSignalsEnabled' => Craft::t('opportify-fraud-protection', 'Enable browser signals'),
             'browserSignalsPublicKey' => Craft::t('opportify-fraud-protection', 'Public key'),
@@ -162,7 +178,7 @@ class Settings extends Model
             [['blockedMessage'], 'required'],
             [['riskThreshold'], 'in', 'range' => array_keys(RiskLevel::options())],
             [['timeout'], 'number', 'min' => 1, 'max' => 10],
-            [['screenRegistrations', 'screenContactForm', 'blockingEnabled', 'logResults'], 'boolean'],
+            [['screenRegistrations', 'screenContactForm', 'screenFreeform', 'screenWheelForm', 'screenCommerceCheckouts', 'blockCommerceCheckouts', 'blockingEnabled', 'logResults'], 'boolean'],
             [['browserSignalsPublicKey'], 'validateBrowserSignalsPublicKey', 'skipOnEmpty' => false],
         ]);
     }

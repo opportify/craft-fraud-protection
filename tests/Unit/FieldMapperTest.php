@@ -97,4 +97,36 @@ final class FieldMapperTest extends TestCase
         $this->assertSame('+14155559876', $request->phone2);
         $this->assertSame('jane_d', $request->username);
     }
+
+    public function test_text_fields_named_like_name_and_address_parts(): void
+    {
+        $request = new ScreeningRequest(SubmissionType::ContactForm);
+
+        FieldMapper::apply($request, [
+            ['type' => 'SingleLineText', 'handle' => 'firstName', 'value' => 'Jane'],
+            ['type' => 'SingleLineText', 'handle' => 'LastName', 'value' => 'Doe'],
+            ['type' => 'SingleLineText', 'handle' => 'name', 'value' => 'Jane Doe'],
+            ['type' => 'SingleLineText', 'handle' => 'address', 'value' => '1 Main St'],
+            ['type' => 'SingleLineText', 'handle' => 'address2', 'value' => 'Suite 2'],
+            ['type' => 'SingleLineText', 'handle' => 'city', 'value' => 'Springfield'],
+            ['type' => 'SingleLineText', 'handle' => 'state', 'value' => 'IL'],
+            ['type' => 'SingleLineText', 'handle' => 'zip', 'value' => '62701'],
+            ['type' => 'SingleLineText', 'handle' => 'country', 'value' => 'US'],
+            ['type' => 'Website', 'handle' => 'homepage', 'value' => 'https://example.com'],
+        ]);
+
+        $this->assertSame([
+            'firstName' => 'Jane',
+            'lastName' => 'Doe',
+            'fullName' => 'Jane Doe',
+            'website' => 'https://example.com',
+            'address1' => '1 Main St',
+            'address2' => 'Suite 2',
+            'city' => 'Springfield',
+            'region' => 'IL',
+            'country' => 'US',
+            'postalCode' => '62701',
+            'submissionType' => 'contactForm',
+        ], $request->toPayload());
+    }
 }

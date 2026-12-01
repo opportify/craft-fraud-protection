@@ -1,6 +1,6 @@
 {
     "name": "opportify/craft-fraud-protection",
-    "description": "Opportify Fraud Protection for Craft CMS: risk scoring for user registrations, Formie and Contact Form submissions.",
+    "description": "Opportify Fraud Protection for Craft CMS: risk scoring for user registrations, Craft Commerce checkouts, and Formie, Freeform, Wheel Form and Contact Form submissions.",
     "type": "craft-plugin",
     "keywords": [
         "craft",
@@ -12,7 +12,9 @@
         "fraud-protection",
         "spam",
         "registration",
-        "formie"
+        "formie",
+        "freeform",
+        "commerce"
     ],
     "license": "MIT",
     "authors": [
@@ -33,16 +35,22 @@
         "craftcms/cms": "^5.0.0"
     },
     "require-dev": {
+        "craftcms/commerce": "^5.0",
         "craftcms/contact-form": "^3.0",
         "craftcms/phpstan": "dev-main",
         "laravel/pint": "^1.18",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5",
-        "verbb/formie": "^3.0 || ^4.0"
+        "solspace/craft-freeform": "^5.0",
+        "verbb/formie": "^3.0 || ^4.0",
+        "xpertbot/craft-wheelform": "^4.0"
     },
     "suggest": {
+        "craftcms/commerce": "Screen Craft Commerce checkouts with Fraud Protection.",
         "craftcms/contact-form": "Screen Contact Form submissions with Fraud Protection.",
-        "verbb/formie": "Screen Formie submissions with the Opportify Fraud Protection captcha integration."
+        "solspace/craft-freeform": "Screen Freeform submissions with Fraud Protection.",
+        "verbb/formie": "Screen Formie submissions with the Opportify Fraud Protection captcha integration.",
+        "xpertbot/craft-wheelform": "Screen Wheel Form submissions with Fraud Protection."
     },
     "autoload": {
         "psr-4": {
