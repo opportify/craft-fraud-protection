@@ -1,4 +1,4 @@
-# Agent Instructions — Opportify Fraud Protection for Craft CMS
+# Agent Instructions: Opportify Fraud Protection for Craft CMS
 
 > Single source of truth for every AI-assisted contribution in this repository. Tool-specific files (`.github/copilot-instructions.md`, `.cursor/rules/`, `.kiro/steering/`) are pointers only. Read this file in full before writing or suggesting any code.
 
@@ -52,7 +52,7 @@ tests/         PHPUnit tests that run without a Craft installation
 - Keep pure logic (request building, decisions, error mapping) free of `Craft::$app` so it is unit-testable without a Craft installation.
 - Map API errors to clear messages; do not swallow errors silently (log a warning without personal data).
 
-## 3. Git Workflow — Worktree, Branch, PR
+## 3. Git Workflow: Worktree, Branch, PR
 
 > No exceptions for any contributor, human or AI.
 
