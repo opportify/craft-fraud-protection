@@ -30,10 +30,16 @@
         </div>
     {% endif %}
 
-    {% if result.factors is not empty %}
+    {% if factorDescriptions is defined and factorDescriptions is not empty %}
         <div class="data">
             <h5 class="heading">{{ 'Top factors'|t(t) }}</h5>
-            <div class="value"><code>{{ result.factors|join(', ') }}</code></div>
+            <div class="value">
+                <ul>
+                    {% for description in factorDescriptions %}
+                        <li>{{ description|t(t) }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
     {% endif %}
 

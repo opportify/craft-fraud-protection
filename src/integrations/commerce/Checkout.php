@@ -8,6 +8,7 @@ use craft\commerce\errors\PaymentException;
 use craft\commerce\events\ProcessPaymentEvent;
 use craft\commerce\services\Payments;
 use craft\web\Request;
+use opportify\fraudprotection\helpers\FactorDescriber;
 use opportify\fraudprotection\models\Settings;
 use opportify\fraudprotection\Plugin;
 use opportify\fraudprotection\screening\Decision;
@@ -119,6 +120,7 @@ final class Checkout
 
         return Craft::$app->getView()->renderTemplate('opportify-fraud-protection/_commerce/order-details', [
             'result' => $result,
+            'factorDescriptions' => FactorDescriber::describeAll($result['factors']),
         ]);
     }
 

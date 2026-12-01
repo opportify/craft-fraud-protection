@@ -23,6 +23,7 @@ All notable changes to this plugin are documented in this file. Version headings
 - Settings to turn each new integration on or off: `screenFreeform`, `screenWheelForm`, `screenCommerceCheckouts` and `blockCommerceCheckouts`.
 - Text fields with name and address handles (such as `firstName`, `name`, `address1`, `city`, `state`, `zip`, `country`) and Freeform Website fields are sent for Formie, Freeform and Wheel Form.
 - `Screening::screen()` takes an optional `blockingEnabled` argument, and `Screening::isVisitorRequest()` tells whether the current request was made by a front-end visitor.
+- The Commerce order page lists the top factors as plain-language sentences (for example "Email uses a disposable address provider") instead of raw codes such as `email:disposable-domain`.
 
 ### Fixed
 
