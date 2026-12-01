@@ -23,6 +23,21 @@ class ScreeningRequest
     /** Every other text field is shortened to this many characters. */
     public const MAX_FIELD_LENGTH = 1000;
 
+    /** Longest `formData` key the API accepts. */
+    public const MAX_FORM_DATA_KEY_LENGTH = 100;
+
+    /** Most `formData` keys the API accepts. */
+    public const MAX_FORM_DATA_KEYS = 20;
+
+    /** Longest `opportifyToken` the API accepts. */
+    public const MAX_TOKEN_LENGTH = 2048;
+
+    /** Longest `opportifyFormUUID` the API accepts. */
+    public const MAX_FORM_UUID_LENGTH = 255;
+
+    /** Longest `origin` hostname the API accepts. */
+    public const MAX_ORIGIN_LENGTH = 253;
+
     /**
      * Request properties and the API field each one is sent as.
      */
@@ -34,6 +49,7 @@ class ScreeningRequest
         'fullName' => 'fullName',
         'username' => 'username',
         'phone' => 'phone1',
+        'phone2' => 'phone2',
         'companyName' => 'companyName',
         'website' => 'website',
         'subject' => 'subject',
@@ -60,6 +76,9 @@ class ScreeningRequest
 
     public ?string $phone = null;
 
+    /** Secondary or alternate phone number. */
+    public ?string $phone2 = null;
+
     public ?string $companyName = null;
 
     public ?string $website = null;
@@ -81,13 +100,40 @@ class ScreeningRequest
     public ?string $postalCode = null;
 
     /**
+     * Request Context read from the visitor's HTTP request: the reserved
+     * `formData` keys listed in {@see RequestContext::HEADERS}. Other keys are
+     * ignored. Set by {@see \opportify\fraudprotection\services\Screening::createRequest()}.
+     *
+     * @var array<string, string>
+     */
+    public array $requestContext = [];
+
+    /**
+     * Additional form fields to send as `formData` (string values only).
+     * Request Context keys take priority: a key that is also in
+     * {@see $requestContext} is ignored, and only as many keys are sent as fit
+     * in the API's limit of {@see MAX_FORM_DATA_KEYS}.
+     *
+     * @var array<string, mixed>
+     */
+    public array $formData = [];
+
+    /**
      * Token written into the form by the Opportify browser script, when present.
+     * Sent only together with {@see $opportifyFormUUID} and {@see $origin}.
      */
     public ?string $opportifyToken = null;
 
     /**
+     * Form identifier written into the form by the Opportify browser script.
+     * Sent only together with {@see $opportifyToken} and {@see $origin}.
+     */
+    public ?string $opportifyFormUUID = null;
+
+    /**
      * Hostname of the page the form was submitted from. Sent only together
-     * with {@see $opportifyToken}, which the API requires it for.
+     * with {@see $opportifyToken} and {@see $opportifyFormUUID}: the API
+     * validates the token only when all three are present.
      */
     public ?string $origin = null;
 
@@ -113,7 +159,7 @@ class ScreeningRequest
      * Empty values are left out, invalid email and IP addresses are dropped,
      * and long values are shortened.
      *
-     * @return array<string, string>
+     * @return array<string, string|array<string, string>>
      */
     public function toPayload(): array
     {
@@ -139,16 +185,63 @@ class ScreeningRequest
             unset($payload['userIp']);
         }
 
-        $token = Text::clean($this->opportifyToken, self::MAX_FIELD_LENGTH);
+        $formData = $this->buildFormData();
+        if ($formData !== []) {
+            $payload['formData'] = $formData;
+        }
+
+        $token = self::cleanToken($this->opportifyToken, self::MAX_TOKEN_LENGTH);
+        $formUuid = self::cleanToken($this->opportifyFormUUID, self::MAX_FORM_UUID_LENGTH);
         $origin = self::normalizeOrigin($this->origin);
-        if ($token !== null && $origin !== null) {
+        if ($token !== null && $formUuid !== null && $origin !== null) {
             $payload['opportifyToken'] = $token;
+            $payload['opportifyFormUUID'] = $formUuid;
             $payload['origin'] = $origin;
         }
 
         $payload['submissionType'] = $this->submissionType->value;
 
         return $payload;
+    }
+
+    /**
+     * The `formData` map: Request Context keys first, then {@see $formData},
+     * at most {@see MAX_FORM_DATA_KEYS} keys with values of at most
+     * {@see RequestContext::MAX_VALUE_LENGTH} characters.
+     *
+     * @return array<string, string>
+     */
+    public function buildFormData(): array
+    {
+        $formData = [];
+
+        foreach (array_keys(RequestContext::HEADERS) as $key) {
+            $value = $this->requestContext[$key] ?? null;
+            $value = is_string($value) ? RequestContext::cleanValue($value) : null;
+            if ($value !== null) {
+                $formData[$key] = $value;
+            }
+        }
+
+        foreach ($this->formData as $key => $value) {
+            if (count($formData) >= self::MAX_FORM_DATA_KEYS) {
+                break;
+            }
+
+            $key = trim((string) $key);
+            if ($key === '' || mb_strlen($key) > self::MAX_FORM_DATA_KEY_LENGTH
+                || isset($formData[$key]) || isset(RequestContext::HEADERS[$key])) {
+                continue;
+            }
+
+            $text = Text::clean($value, RequestContext::MAX_VALUE_LENGTH);
+            $text = $text === null ? null : RequestContext::cleanValue($text);
+            if ($text !== null) {
+                $formData[$key] = $text;
+            }
+        }
+
+        return $formData;
     }
 
     /**
@@ -169,6 +262,23 @@ class ScreeningRequest
             return null;
         }
 
-        return strtolower(trim($host, '[]'));
+        $host = strtolower(trim($host, '[]'));
+
+        return strlen($host) > self::MAX_ORIGIN_LENGTH ? null : $host;
+    }
+
+    /**
+     * A browser script value as posted, or null when it is empty, too long or
+     * not a single printable token. Tokens are never shortened, because a
+     * shortened token cannot be verified.
+     */
+    private static function cleanToken(?string $value, int $maxLength): ?string
+    {
+        $value = trim((string) $value);
+        if ($value === '' || strlen($value) > $maxLength || preg_match('/^[\x21-\x7E]+$/', $value) !== 1) {
+            return null;
+        }
+
+        return $value;
     }
 }

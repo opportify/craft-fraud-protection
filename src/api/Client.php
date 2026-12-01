@@ -32,7 +32,7 @@ final class Client
     /**
      * Sends one submission for analysis.
      *
-     * @param  array<string, string>  $payload  Body built by {@see \opportify\fraudprotection\screening\ScreeningRequest::toPayload()}.
+     * @param  array<string, string|array<string, string>>  $payload  Body built by {@see \opportify\fraudprotection\screening\ScreeningRequest::toPayload()}.
      *
      * @throws ApiException when the call fails or the response cannot be read.
      */

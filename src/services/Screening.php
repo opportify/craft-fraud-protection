@@ -3,6 +3,8 @@
 namespace opportify\fraudprotection\services;
 
 use Craft;
+use craft\elements\User as UserElement;
+use craft\helpers\Session;
 use craft\web\Request;
 use opportify\fraudprotection\api\ApiException;
 use opportify\fraudprotection\api\Client;
@@ -11,6 +13,7 @@ use opportify\fraudprotection\models\Settings;
 use opportify\fraudprotection\Plugin;
 use opportify\fraudprotection\screening\Decision;
 use opportify\fraudprotection\screening\DecisionPolicy;
+use opportify\fraudprotection\screening\RequestContext;
 use opportify\fraudprotection\screening\ScreeningRequest;
 use opportify\fraudprotection\screening\SubmissionType;
 use yii\base\Component;
@@ -47,21 +50,38 @@ class Screening extends Component
     private ?Client $client = null;
 
     /**
-     * Creates a request for the current web request, with the visitor's IP
-     * address and, when the form posted one, the Opportify browser token.
+     * Creates a request for the current web request.
+     *
+     * On a front-end site request it is filled with the visitor's IP
+     * address, the Request Context headers (user agent, accept language,
+     * referrer and Client Hints) and, when the form posted them, the Opportify
+     * browser script's token and form ID together with the site hostname.
+     * Console requests, control panel requests and requests made while an
+     * admin is impersonating a user get none of these, because they describe
+     * the person acting, not the visitor the submission belongs to.
      */
     public function createRequest(SubmissionType $type): ScreeningRequest
     {
         $request = new ScreeningRequest($type);
         $web = Craft::$app->getRequest();
 
-        if ($web instanceof Request && ! $web->getIsConsoleRequest()) {
-            $request->userIp = $web->getUserIP();
-            $token = $web->getBodyParam('opportifyToken');
-            if (is_string($token) && $token !== '') {
-                $request->opportifyToken = $token;
-                $request->origin = $web->getHostName();
-            }
+        if (! $web instanceof Request || ! self::isVisitorRequest($web)) {
+            return $request;
+        }
+
+        $request->userIp = $web->getUserIP();
+
+        $headers = $web->getHeaders();
+        $request->requestContext = RequestContext::fromHeaders(
+            static fn (string $name): mixed => $headers->get($name),
+        );
+
+        $token = $web->getBodyParam('opportifyToken');
+        $formUuid = $web->getBodyParam('opportifyFormUUID');
+        if (is_string($token) && $token !== '' && is_string($formUuid) && $formUuid !== '') {
+            $request->opportifyToken = $token;
+            $request->opportifyFormUUID = $formUuid;
+            $request->origin = $web->getHostName();
         }
 
         return $request;
@@ -123,6 +143,21 @@ class Screening extends Component
         }
 
         return (new DecisionPolicy($settings->blockingEnabled, $settings->getRiskThreshold()))->decide($result);
+    }
+
+    /**
+     * Whether the current request was made by the visitor whose submission is
+     * screened: a front-end site request, not a console or control panel
+     * request, and not an admin impersonating a user.
+     */
+    private static function isVisitorRequest(Request $web): bool
+    {
+        if ($web->getIsConsoleRequest() || ! $web->getIsSiteRequest()) {
+            return false;
+        }
+
+        // Read from the session so this works before Craft 5.6 added User::getImpersonatorId().
+        return Session::get(UserElement::IMPERSONATE_KEY) === null;
     }
 
     private function client(Settings $settings): Client

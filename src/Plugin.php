@@ -12,6 +12,7 @@ use opportify\fraudprotection\integrations\UserRegistration;
 use opportify\fraudprotection\models\Settings;
 use opportify\fraudprotection\screening\RiskLevel;
 use opportify\fraudprotection\services\Screening;
+use opportify\fraudprotection\web\BrowserSignals;
 use Psr\Log\LogLevel;
 use yii\base\Event;
 
@@ -80,6 +81,7 @@ class Plugin extends BasePlugin
     private function registerIntegrations(): void
     {
         UserRegistration::register();
+        BrowserSignals::register();
 
         $plugins = Craft::$app->getPlugins();
 

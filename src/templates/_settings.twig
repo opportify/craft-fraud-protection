@@ -80,11 +80,40 @@
 
 <hr>
 
+<h2>{{ 'Browser signals'|t(t) }}</h2>
+
+<p>{{ 'Loads the Opportify Fraud Protection script on your front-end pages. It observes how visitors interact with your forms, such as typing and pointer movement, to detect bots and fraud, and adds a token to each form. Screened submissions then include these signals. The script never submits or changes your forms, and a missing token never stops a submission.'|t(t) }}</p>
+
+{{ forms.booleanMenuField({
+    label: 'Enable browser signals'|t(t),
+    instructions: 'Off by default. Accepts an environment variable such as `$OPPORTIFY_BROWSER_SIGNALS`.'|t(t),
+    id: 'browserSignalsEnabled',
+    name: 'browserSignalsEnabled',
+    includeEnvVars: true,
+    value: settings.browserSignalsEnabled,
+    errors: settings.getErrors('browserSignalsEnabled'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Public key'|t(t),
+    instructions: 'Your Opportify public key, starting with `pk_live_` or `pk_test_`. It is not a secret, but you can still use an environment variable such as `$OPPORTIFY_PUBLIC_KEY`.'|t(t),
+    id: 'browserSignalsPublicKey',
+    name: 'browserSignalsPublicKey',
+    value: settings.browserSignalsPublicKey,
+    suggestEnvVars: true,
+    suggestAliases: true,
+    errors: settings.getErrors('browserSignalsPublicKey'),
+}) }}
+
+<p class="light">{{ 'Before you turn this on: add your site’s domain to the allowed domains in the [Opportify dashboard](https://app.opportify.ai), otherwise the script cannot start. Update your privacy notice to say that the script observes form interaction, such as typing and pointer movement, to detect bots and fraud. If your site sends a Content Security Policy, allow `https://cdn.opportify.ai` in `script-src` and `frame-src`, and `https://api.opportify.ai` and `https://form.opportify.ai` in `connect-src`.'|t(t)|md(inlineOnly=true) }}</p>
+
+<hr>
+
 <h2>{{ 'Advanced'|t(t) }}</h2>
 
 {{ forms.textField({
     label: 'Timeout'|t(t),
-    instructions: 'Seconds to wait for the API (1–10). After this the submission is allowed.'|t(t),
+    instructions: 'Seconds to wait for the API (1 to 10). After this the submission is allowed.'|t(t),
     id: 'timeout',
     name: 'timeout',
     type: 'number',

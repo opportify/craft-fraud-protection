@@ -9,7 +9,8 @@ use opportify\fraudprotection\screening\ScreeningRequest;
  *
  * Fields are matched by field type first (Email, Name, Phone, Address,
  * MultiLineText), then by handle for plain text fields (`subject`,
- * `company`/`companyName`, `website`). The first match for each property
+ * `company`/`companyName`, `website`, `username`). A second Phone field
+ * fills `phone2`. The first match for each property
  * wins; properties already set on the request are kept.
  */
 final class FieldMapper
@@ -22,6 +23,7 @@ final class FieldMapper
         'organization' => 'companyName',
         'website' => 'website',
         'url' => 'website',
+        'username' => 'username',
     ];
 
     /**
@@ -41,7 +43,9 @@ final class FieldMapper
                     self::applyName($request, $value);
                     break;
                 case 'Phone':
-                    self::set($request, 'phone', self::stringOrProperty($value, 'number'));
+                    // The first phone number is sent as phone1, the next one as phone2.
+                    $property = $request->phone === null || $request->phone === '' ? 'phone' : 'phone2';
+                    self::set($request, $property, self::stringOrProperty($value, 'number'));
                     break;
                 case 'Address':
                     self::applyAddress($request, $value);

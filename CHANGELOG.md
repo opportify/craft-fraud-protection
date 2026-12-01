@@ -13,3 +13,7 @@ All notable changes to this plugin are documented in this file. Version headings
 - `Screening` service, `SubmissionType` enum and `beforeScreen` / `afterScreen` events for screening custom forms.
 - Dedicated log file with outcome, risk level, score and factor codes; personal data and the API key are never logged.
 - Fail-open handling: submissions continue when the API key is missing, the API cannot be reached or it returns an error.
+- Request Context: front-end submissions send the visitor's user agent, accept language, referrer (without query string or fragment) and Client Hints in `formData`. Control panel, console and impersonated requests send no visitor context.
+- `formData` support for custom forms through `ScreeningRequest::$formData`, kept within the API's 20-key limit with the Request Context keys first.
+- Browser signals setting (off by default): loads the pinned Opportify browser script on front-end pages with submit interception disabled, and forwards its `opportifyToken` and `opportifyFormUUID` fields with the site hostname as `origin` when all three are present.
+- `phone2` for a second Formie Phone field, and the `username` handle for Formie text fields.

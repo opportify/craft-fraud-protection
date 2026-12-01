@@ -81,4 +81,20 @@ final class FieldMapperTest extends TestCase
 
         $this->assertSame('first@example.com', $request->email);
     }
+
+    public function test_second_phone_field_fills_phone2(): void
+    {
+        $request = new ScreeningRequest(SubmissionType::ContactForm);
+
+        FieldMapper::apply($request, [
+            ['type' => 'Phone', 'handle' => 'mobile', 'value' => '+14155551234'],
+            ['type' => 'Phone', 'handle' => 'office', 'value' => '+14155559876'],
+            ['type' => 'Phone', 'handle' => 'other', 'value' => '+14155550000'],
+            ['type' => 'SingleLineText', 'handle' => 'username', 'value' => 'jane_d'],
+        ]);
+
+        $this->assertSame('+14155551234', $request->phone);
+        $this->assertSame('+14155559876', $request->phone2);
+        $this->assertSame('jane_d', $request->username);
+    }
 }

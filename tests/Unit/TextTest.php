@@ -43,4 +43,13 @@ final class TextTest extends TestCase
         $this->assertSame("a\nb\nfrom object\n42", Text::flatten(['a', ['b', null, ''], $stringable, 42]));
         $this->assertSame('', Text::flatten(new \stdClass()));
     }
+
+    public function test_limit_utf16_counts_api_string_length(): void
+    {
+        $this->assertSame('short', Text::limitUtf16('short', 10));
+        $this->assertSame('abc', Text::limitUtf16('abcdef', 3));
+        $this->assertSame('éé', Text::limitUtf16('ééé', 2));
+        $this->assertSame('a', Text::limitUtf16('a😀', 2));
+        $this->assertSame('a😀', Text::limitUtf16('a😀b', 3));
+    }
 }

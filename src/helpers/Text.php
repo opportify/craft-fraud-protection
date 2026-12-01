@@ -46,6 +46,36 @@ final class Text
     }
 
     /**
+     * Shortens a string so that it has at most $maxLength UTF-16 code units,
+     * the unit the API counts string lengths in. Characters outside the Basic
+     * Multilingual Plane (such as emoji) count as two. Invalid UTF-8 is read as
+     * ISO-8859-1, the historical encoding of HTTP header values.
+     */
+    public static function limitUtf16(string $text, int $maxLength): string
+    {
+        if (! mb_check_encoding($text, 'UTF-8')) {
+            $text = mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
+        }
+
+        if (strlen($text) <= $maxLength) {
+            // Every UTF-8 byte sequence is at least as long as its UTF-16 length.
+            return $text;
+        }
+
+        $result = '';
+        $units = 0;
+        foreach (mb_str_split($text) as $char) {
+            $units += strlen($char) === 4 ? 2 : 1;
+            if ($units > $maxLength) {
+                break;
+            }
+            $result .= $char;
+        }
+
+        return $result;
+    }
+
+    /**
      * Converts scalars, Stringable objects and (nested) arrays of them to a
      * string. Array items are joined with line breaks; other values become an
      * empty string.
