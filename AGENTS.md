@@ -61,7 +61,7 @@ tests/         PHPUnit tests that run without a Craft installation
 
 ```bash
 git fetch origin main
-git worktree add ../integrations-craft.worktrees/<short-name> -b <type>/<short-description> origin/main
+git worktree add ../craft-fraud-protection.worktrees/<short-name> -b <type>/<short-description> origin/main
 ```
 
 - Branch prefixes: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`. Lowercase, hyphen-separated, one concern per branch.

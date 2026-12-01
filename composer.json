@@ -24,9 +24,9 @@
     "homepage": "https://www.opportify.ai",
     "support": {
         "email": "web@opportify.ai",
-        "issues": "https://github.com/opportify/integrations-craft/issues",
-        "source": "https://github.com/opportify/integrations-craft",
-        "docs": "https://github.com/opportify/integrations-craft/blob/main/README.md"
+        "issues": "https://github.com/opportify/craft-fraud-protection/issues",
+        "source": "https://github.com/opportify/craft-fraud-protection",
+        "docs": "https://github.com/opportify/craft-fraud-protection/blob/main/README.md"
     },
     "require": {
         "php": "^8.2",
@@ -72,8 +72,8 @@
         "class": "opportify\\fraudprotection\\Plugin",
         "developer": "Opportify",
         "developerUrl": "https://www.opportify.ai",
-        "documentationUrl": "https://github.com/opportify/integrations-craft/blob/main/README.md",
-        "changelogUrl": "https://raw.githubusercontent.com/opportify/integrations-craft/main/CHANGELOG.md"
+        "documentationUrl": "https://github.com/opportify/craft-fraud-protection/blob/main/README.md",
+        "changelogUrl": "https://raw.githubusercontent.com/opportify/craft-fraud-protection/main/CHANGELOG.md"
     },
     "scripts": {
         "fix": "pint",

@@ -1,7 +1,7 @@
-[![CI](https://img.shields.io/github/actions/workflow/status/opportify/integrations-craft/ci.yml?label=ci&style=for-the-badge&labelColor=115e5c)](https://github.com/opportify/integrations-craft/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/opportify/craft-fraud-protection/ci.yml?label=ci&style=for-the-badge&labelColor=115e5c)](https://github.com/opportify/craft-fraud-protection/actions/workflows/ci.yml)
 [![Packagist Version](https://img.shields.io/packagist/v/opportify/craft-fraud-protection?style=for-the-badge&labelColor=115e5c)](https://packagist.org/packages/opportify/craft-fraud-protection)
 [![Craft CMS](https://img.shields.io/badge/craft%20cms-5-e5422b?style=for-the-badge&labelColor=115e5c)](https://craftcms.com)
-[![License](https://img.shields.io/github/license/opportify/integrations-craft?color=9cf&style=for-the-badge&labelColor=115e5c)](https://github.com/opportify/integrations-craft/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/opportify/craft-fraud-protection?color=9cf&style=for-the-badge&labelColor=115e5c)](https://github.com/opportify/craft-fraud-protection/blob/main/LICENSE)
 
 # Opportify Fraud Protection for Craft CMS
 
@@ -308,7 +308,7 @@ composer lint       # Code style (Laravel Pint, PSR-12)
 ## Support
 
 - Documentation: [opportify.ai/docs](https://www.opportify.ai/docs)
-- Issues and feature requests: [GitHub Issues](https://github.com/opportify/integrations-craft/issues)
+- Issues and feature requests: [GitHub Issues](https://github.com/opportify/craft-fraud-protection/issues)
 - Email: [web@opportify.ai](mailto:web@opportify.ai)
 - Security issues: see [SECURITY.md](SECURITY.md)
 
