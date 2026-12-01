@@ -23,3 +23,7 @@ All notable changes to this plugin are documented in this file. Version headings
 - Settings to turn each new integration on or off: `screenFreeform`, `screenWheelForm`, `screenCommerceCheckouts` and `blockCommerceCheckouts`.
 - Text fields with name and address handles (such as `firstName`, `name`, `address1`, `city`, `state`, `zip`, `country`) and Freeform Website fields are sent for Formie, Freeform and Wheel Form.
 - `Screening::screen()` takes an optional `blockingEnabled` argument, and `Screening::isVisitorRequest()` tells whether the current request was made by a front-end visitor.
+
+### Fixed
+
+- Saving the settings no longer fails when the API key or public key refers to an environment variable that is not set. An unset key means the plugin is not configured: screening is skipped and the browser script is not loaded.

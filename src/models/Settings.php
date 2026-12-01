@@ -19,8 +19,12 @@ class Settings extends Model
     /**
      * Opportify API key. Use an environment variable reference such as
      * `$OPPORTIFY_API_KEY` so the key stays out of project config.
+     *
+     * Nullable because Craft's environment variable parsing (during
+     * validation) sets it to null when the referenced variable is not set.
+     * Null and an empty string both mean “not configured”.
      */
-    public string $apiKey = '';
+    public ?string $apiKey = null;
 
     /** Screen new front-end user registrations. */
     public bool $screenRegistrations = true;
@@ -70,13 +74,14 @@ class Settings extends Model
      * `true`, `false` or an environment variable reference such as
      * `$OPPORTIFY_BROWSER_SIGNALS`.
      */
-    public bool|string $browserSignalsEnabled = false;
+    public bool|string|null $browserSignalsEnabled = false;
 
     /**
      * Opportify public key (`pk_live_...` or `pk_test_...`) for the browser
      * script. Accepts an environment variable reference or an alias.
+     * Null (an unset environment variable) means “not configured”.
      */
-    public string $browserSignalsPublicKey = '';
+    public ?string $browserSignalsPublicKey = null;
 
     /**
      * The API key with environment variables resolved.
@@ -92,7 +97,7 @@ class Settings extends Model
      */
     public function isApiKeyLiteral(): bool
     {
-        $key = trim($this->apiKey);
+        $key = trim((string) $this->apiKey);
 
         return $key !== '' && ! str_starts_with($key, '$');
     }

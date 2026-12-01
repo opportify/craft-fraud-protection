@@ -2,6 +2,7 @@
 
 namespace opportify\fraudprotection\tests\Unit;
 
+use craft\helpers\App;
 use opportify\fraudprotection\models\Settings;
 use opportify\fraudprotection\web\BrowserSignals;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +21,7 @@ final class SettingsTest extends TestCase
     {
         putenv('OPPORTIFY_TEST_PUBLIC_KEY');
         putenv('OPPORTIFY_TEST_BROWSER_SIGNALS');
+        putenv('OPPORTIFY_TEST_API_KEY');
     }
 
     public function test_browser_signals_are_off_by_default(): void
@@ -90,5 +92,53 @@ final class SettingsTest extends TestCase
         $settings->browserSignalsPublicKey = 'not-a-key';
 
         $this->assertNull(BrowserSignals::scriptOptions($settings));
+    }
+
+    public function test_unset_env_vars_parse_to_null_and_mean_not_configured(): void
+    {
+        $settings = new Settings();
+
+        // What Craft's EnvAttributeParserBehavior does during validation when the
+        // referenced variables are not set: it assigns the parsed value, null.
+        $apiKey = App::parseEnv('$OPPORTIFY_TEST_UNSET_API_KEY');
+        $publicKey = App::parseEnv('$OPPORTIFY_TEST_UNSET_PUBLIC_KEY');
+        $this->assertNull($apiKey);
+        $this->assertNull($publicKey);
+
+        $settings->apiKey = $apiKey;
+        $settings->browserSignalsPublicKey = $publicKey;
+        $settings->browserSignalsEnabled = App::parseEnv('$OPPORTIFY_TEST_UNSET_SIGNALS');
+
+        $this->assertSame('', $settings->getApiKey());
+        $this->assertFalse($settings->isApiKeyLiteral());
+        $this->assertSame('', $settings->getBrowserSignalsPublicKey());
+        $this->assertFalse($settings->isBrowserSignalsEnabled());
+        $this->assertNull(BrowserSignals::scriptOptions($settings));
+
+        $settings->validateBrowserSignalsPublicKey('browserSignalsPublicKey');
+        $this->assertFalse($settings->hasErrors());
+    }
+
+    public function test_null_values_from_project_config_are_accepted(): void
+    {
+        $settings = new Settings();
+        $settings->setAttributes(['apiKey' => null, 'browserSignalsPublicKey' => null, 'browserSignalsEnabled' => null], false);
+
+        $this->assertSame('', $settings->getApiKey());
+        $this->assertSame('', $settings->getBrowserSignalsPublicKey());
+        $this->assertFalse($settings->isBrowserSignalsEnabled());
+    }
+
+    public function test_env_var_api_key_is_resolved_and_not_literal(): void
+    {
+        putenv('OPPORTIFY_TEST_API_KEY=  key-from-env  ');
+        $settings = new Settings();
+        $settings->apiKey = '$OPPORTIFY_TEST_API_KEY';
+
+        $this->assertSame('key-from-env', $settings->getApiKey());
+        $this->assertFalse($settings->isApiKeyLiteral());
+
+        $settings->apiKey = 'literal-key';
+        $this->assertTrue($settings->isApiKeyLiteral());
     }
 }
