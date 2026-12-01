@@ -86,6 +86,45 @@ final class RequestContext
     }
 
     /**
+     * The hostname to send as `origin`: the page the browser script ran on.
+     *
+     * The browser's `Origin` header is used when it is an http or https URL,
+     * because the token was issued for that page. Otherwise the first
+     * fallback that yields a hostname is used, such as the current site's
+     * base URL and then the request's host name. The result has no scheme,
+     * port or path.
+     */
+    public static function originHost(?string $originHeader, ?string ...$fallbacks): ?string
+    {
+        $originHeader = trim((string) $originHeader);
+        if ($originHeader !== '') {
+            $parts = parse_url($originHeader);
+            $scheme = is_array($parts) ? strtolower($parts['scheme'] ?? '') : '';
+            if (($scheme === 'http' || $scheme === 'https') && isset($parts['host'])) {
+                $host = ScreeningRequest::normalizeOrigin($parts['host']);
+                if ($host !== null) {
+                    return $host;
+                }
+            }
+        }
+
+        foreach ($fallbacks as $fallback) {
+            $fallback = trim((string) $fallback);
+            if ($fallback === '' || str_starts_with($fallback, '/')) {
+                // Relative URLs such as `/` have no host.
+                continue;
+            }
+
+            $host = ScreeningRequest::normalizeOrigin($fallback);
+            if ($host !== null) {
+                return $host;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Trims a value and shortens it to {@see MAX_VALUE_LENGTH}, or returns
      * null when it is empty.
      */

@@ -3,6 +3,7 @@
 namespace opportify\fraudprotection\tests\Unit;
 
 use opportify\fraudprotection\screening\RequestContext;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class RequestContextTest extends TestCase
@@ -105,5 +106,39 @@ final class RequestContextTest extends TestCase
         $context = RequestContext::fromHeaders(self::headers(['Referer' => '/signup?x=1']));
 
         $this->assertArrayNotHasKey('referer', $context);
+    }
+
+    public function test_origin_host_uses_the_browser_origin_header(): void
+    {
+        $this->assertSame('shop.example.com', RequestContext::originHost('https://Shop.Example.com', 'https://www.example.com/', 'internal.local'));
+        $this->assertSame('shop.example.com', RequestContext::originHost('http://shop.example.com:8443', 'https://www.example.com/'));
+        $this->assertSame('::1', RequestContext::originHost('http://[::1]:8080'));
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function unusableOriginHeaders(): iterable
+    {
+        yield 'missing' => [null];
+        yield 'empty' => [''];
+        yield 'opaque origin' => ['null'];
+        yield 'not http' => ['file:///tmp/form.html'];
+        yield 'extension scheme' => ['chrome-extension://abcdef'];
+        yield 'no host' => ['https://'];
+    }
+
+    #[DataProvider('unusableOriginHeaders')]
+    public function test_origin_host_falls_back_to_the_site_base_url(?string $header): void
+    {
+        $this->assertSame('www.example.com', RequestContext::originHost($header, 'https://www.example.com/en/', 'internal.local'));
+    }
+
+    public function test_origin_host_falls_back_to_the_request_host_name(): void
+    {
+        $this->assertSame('example.com', RequestContext::originHost(null, '/', 'Example.com'));
+        $this->assertSame('example.com', RequestContext::originHost(null, null, 'example.com:8080'));
+        $this->assertSame('example.com', RequestContext::originHost('null', '', 'example.com'));
+        $this->assertNull(RequestContext::originHost(null, '/', null));
     }
 }

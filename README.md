@@ -228,7 +228,7 @@ Each screening sends one HTTPS request to `https://api.opportify.ai/intel/v1/fra
 | `opportifyToken`, `opportifyFormUUID`, `origin` (with [browser signals](#browser-signals)) | ✓ | ✓ | ✓ |
 | `submissionType` | ✓ | ✓ | ✓ |
 
-Empty values are not sent, long values are shortened, and nothing is sent in the URL. `opportifyToken` and `opportifyFormUUID` are the hidden fields the browser script adds to the form; they are sent together with `origin`, the hostname of the site request the form was posted to, and only when all three are present. The API checks the token only when it gets all three.
+Empty values are not sent, long values are shortened, and nothing is sent in the URL. `opportifyToken` and `opportifyFormUUID` are the hidden fields the browser script adds to the form; they are sent together with `origin`, the hostname of the page the form was submitted from (taken from the browser's `Origin` header, or the current site's URL when the browser sends none), and only when all three are present. The API checks the token only when it gets all three.
 
 The visitor IP comes from Craft's request handling; if your site is behind a proxy or CDN, configure Craft's [`ipHeaders`](https://craftcms.com/docs/5.x/reference/config/general.html#ipheaders) setting so the real visitor IP is used.
 

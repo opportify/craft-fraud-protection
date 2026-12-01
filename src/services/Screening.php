@@ -55,7 +55,8 @@ class Screening extends Component
      * On a front-end site request it is filled with the visitor's IP
      * address, the Request Context headers (user agent, accept language,
      * referrer and Client Hints) and, when the form posted them, the Opportify
-     * browser script's token and form ID together with the site hostname.
+     * browser script's token and form ID together with the page hostname as
+     * `origin` (from the browser's `Origin` header, else the site URL).
      * Console requests, control panel requests and requests made while an
      * admin is impersonating a user get none of these, because they describe
      * the person acting, not the visitor the submission belongs to.
@@ -81,7 +82,11 @@ class Screening extends Component
         if (is_string($token) && $token !== '' && is_string($formUuid) && $formUuid !== '') {
             $request->opportifyToken = $token;
             $request->opportifyFormUUID = $formUuid;
-            $request->origin = $web->getHostName();
+            $request->origin = RequestContext::originHost(
+                $headers->get('Origin'),
+                Craft::$app->getSites()->getCurrentSite()->getBaseUrl(),
+                $web->getHostName(),
+            );
         }
 
         return $request;
