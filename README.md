@@ -376,15 +376,8 @@ composer lint       # Code style (Laravel Pint, PSR-12)
 Versions follow [Semantic Versioning](https://semver.org/), and the Git tag is the version: `composer.json` has no `version` field.
 
 1. In a pull request, rename the `## Unreleased` heading in `CHANGELOG.md` to `## X.Y.Z - YYYY-MM-DD`, using the release date. The Craft Plugin Store reads release notes from this heading format.
-2. After the pull request is merged, tag the merge commit on `main` with the version, without a prefix, and push the tag:
-
-    ```shell
-    git checkout main && git pull
-    git tag X.Y.Z
-    git push origin X.Y.Z
-    ```
-
-3. Publish a GitHub Release for the tag. The Craft Plugin Store and Packagist pick up new tags automatically; publishing the release also runs the workflow that notifies Packagist right away.
+2. Merge the pull request. Release Drafter keeps a draft GitHub Release for the next version up to date from the merged pull requests.
+3. Open the draft release, check that its tag is `vX.Y.Z` on `main` and matches the changelog heading (the drafter guesses the version from pull request labels, so correct it if needed), then publish it. Publishing creates the tag. The Craft Plugin Store and Packagist pick up the new tag automatically, and publishing also runs the workflow that notifies Packagist right away.
 
 ## Support
 
