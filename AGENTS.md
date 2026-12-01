@@ -44,7 +44,7 @@ tests/         PHPUnit tests that run without a Craft installation
 ### 2.3 Compatibility
 
 - Target Craft CMS 5 (`craftcms/cms` `^5.0.0`) and PHP 8.2+. A future Craft major version gets its own plugin major version.
-- Third-party plugin integrations (Formie, Contact Form) must be optional: never reference their classes unless the plugin is installed.
+- Third-party plugin integrations (Formie, Contact Form, Freeform, Wheel Form, Craft Commerce) must be optional: never reference their classes unless the plugin is installed.
 - Do not move or rename the main plugin class after the first release: Craft stores its class name in project config.
 
 ### 2.4 Reliability and maintainability
