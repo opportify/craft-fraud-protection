@@ -385,7 +385,7 @@ Versions follow [Semantic Versioning](https://semver.org/), and the Git tag is t
 
 - Documentation: [opportify.ai/docs](https://www.opportify.ai/docs)
 - Issues and feature requests: [GitHub Issues](https://github.com/opportify/craft-fraud-protection/issues)
-- Email: [web@opportify.ai](mailto:web@opportify.ai)
+- Email: [support@opportify.ai](mailto:support@opportify.ai)
 - Security issues: see [SECURITY.md](SECURITY.md)
 
 ## License

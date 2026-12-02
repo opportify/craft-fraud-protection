@@ -86,7 +86,7 @@ Note: the Plugin Store does not let a plugin submitted as free become commercial
 | Documentation | https://github.com/opportify/craft-fraud-protection/blob/main/README.md |
 | Changelog | https://raw.githubusercontent.com/opportify/craft-fraud-protection/main/CHANGELOG.md |
 | Issues | https://github.com/opportify/craft-fraud-protection/issues |
-| Support email | web@opportify.ai |
+| Support email | support@opportify.ai |
 | Developer website | https://www.opportify.ai |
 
 ## Screenshots
