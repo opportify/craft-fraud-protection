@@ -4,9 +4,19 @@ All notable changes to this plugin are documented in this file. Version headings
 
 ## Unreleased
 
+## 1.0.2 - 2026-12-02
+
 ### Changed
 
 - Plainer wording in the control panel: settings, the Commerce order panel and the Formie integration now say “check … for fraud” and “risk score”. Settings labels now read “What to check for fraud”, “New sign-ups”, “Contact Form messages”, “Orders at checkout”, “What happens next” and “Block risky orders”. Config keys such as `screenRegistrations`, the `Screening` service and the `beforeScreen` / `afterScreen` events are unchanged, so existing code and config keep working.
+
+## 1.0.1 - 2026-12-02
+
+### Changed
+
+- The security policy now lists GitHub private vulnerability reporting next to security@opportify.ai, links the Vulnerability Disclosure Policy and states the supported versions.
+- The support contact is now support@opportify.ai.
+- Added package keywords so Packagist and the Plugin Store searches for security and fraud tools find the plugin.
 
 ## 1.0.0 - 2026-12-01
 
