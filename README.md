@@ -8,6 +8,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Screenshots](#screenshots)
 - [Requirements](#requirements)
 - [Getting Started](#getting-started)
     - [Installation](#installation)
@@ -54,6 +55,22 @@ This plugin uses Fraud Protection only. [Email Insights](https://www.opportify.a
 | Your own forms | You decide, using the plugin's PHP API |
 
 [Sign up for Opportify](https://www.opportify.ai/?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem) to get an API key.
+
+## Screenshots
+
+Choose what to check for fraud:
+
+![Plugin settings: choose to check new sign-ups, Contact Form messages, Freeform and Wheel Form submissions, and orders at checkout for fraud](docs/plugin-store/screenshots/01-settings.png)
+
+A specific message for each email problem, shown on the email field so the visitor can fix it:
+
+![Email field messages for a suggested correction, a disposable, undeliverable or no-reply address, a shared inbox, and the generic message](docs/plugin-store/screenshots/03-specific-messages.png)
+
+Every Commerce order gets a risk score, with the top factors in plain language:
+
+![The Fraud Protection panel on a Craft Commerce order, with the outcome, risk level, risk score and top factors](docs/plugin-store/screenshots/06-commerce-order.png)
+
+More in [`docs/plugin-store/screenshots/`](docs/plugin-store/screenshots/).
 
 ## Requirements
 
