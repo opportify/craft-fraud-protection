@@ -34,9 +34,11 @@
 
 ## Overview
 
-This plugin connects [Craft CMS](https://craftcms.com) to [Opportify Fraud Protection](https://www.opportify.ai). Each screened submission gets a risk **score** (200 to 1000), a risk **level** (`lowest`, `low`, `medium`, `high`, `highest`) and the **factors** that contributed to it, based on email, IP, content, session and velocity signals.
+This plugin connects [Craft CMS](https://craftcms.com) to [Opportify Fraud Protection](https://www.opportify.ai/?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem). Each screened submission gets a risk **score** (200 to 1000), a risk **level** (`lowest`, `low`, `medium`, `high`, `highest`) and the **factors** that contributed to it, based on email, IP, content, session and velocity signals.
 
 Results are advisory risk signals. Out of the box the plugin only scores and logs submissions; you decide whether, and from which risk level, submissions are blocked.
+
+This plugin uses Fraud Protection only. [Email Insights](https://www.opportify.ai/products/email-insights?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem) and [IP Insights](https://www.opportify.ai/products/ip-insights?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem) are also available as standalone APIs when you only need one signal.
 
 | Source | What happens when a submission is blocked |
 |---|---|
@@ -48,7 +50,7 @@ Results are advisory risk signals. Out of the box the plugin only scores and log
 | [Craft Commerce](https://plugins.craftcms.com/commerce) checkouts | Off by default (its own setting). The payment is stopped before the gateway is called; the customer sees your message |
 | Your own forms | You decide, using the plugin's PHP API |
 
-[Sign up for Opportify](https://www.opportify.ai) to get an API key.
+[Sign up for Opportify](https://www.opportify.ai/?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem) to get an API key.
 
 ## Requirements
 
