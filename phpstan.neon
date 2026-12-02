@@ -1,0 +1,11 @@
+includes:
+    # Craft's own PHPStan config: scans Craft.php/Yii.php and adds typed
+    # Craft::$app stubs. https://github.com/craftcms/phpstan
+    - vendor/craftcms/phpstan/phpstan.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    tmpDir: .phpstan-cache

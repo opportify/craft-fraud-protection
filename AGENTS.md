@@ -1,4 +1,4 @@
-# Agent Instructions — Opportify Fraud Protection for Craft CMS
+# Agent Instructions: Opportify Fraud Protection for Craft CMS
 
 > Single source of truth for every AI-assisted contribution in this repository. Tool-specific files (`.github/copilot-instructions.md`, `.cursor/rules/`, `.kiro/steering/`) are pointers only. Read this file in full before writing or suggesting any code.
 
@@ -44,7 +44,7 @@ tests/         PHPUnit tests that run without a Craft installation
 ### 2.3 Compatibility
 
 - Target Craft CMS 5 (`craftcms/cms` `^5.0.0`) and PHP 8.2+. A future Craft major version gets its own plugin major version.
-- Third-party plugin integrations (Formie, Contact Form) must be optional: never reference their classes unless the plugin is installed.
+- Third-party plugin integrations (Formie, Contact Form, Freeform, Wheel Form, Craft Commerce) must be optional: never reference their classes unless the plugin is installed.
 - Do not move or rename the main plugin class after the first release: Craft stores its class name in project config.
 
 ### 2.4 Reliability and maintainability
@@ -52,7 +52,7 @@ tests/         PHPUnit tests that run without a Craft installation
 - Keep pure logic (request building, decisions, error mapping) free of `Craft::$app` so it is unit-testable without a Craft installation.
 - Map API errors to clear messages; do not swallow errors silently (log a warning without personal data).
 
-## 3. Git Workflow — Worktree, Branch, PR
+## 3. Git Workflow: Worktree, Branch, PR
 
 > No exceptions for any contributor, human or AI.
 
@@ -61,7 +61,7 @@ tests/         PHPUnit tests that run without a Craft installation
 
 ```bash
 git fetch origin main
-git worktree add ../integrations-craft.worktrees/<short-name> -b <type>/<short-description> origin/main
+git worktree add ../craft-fraud-protection.worktrees/<short-name> -b <type>/<short-description> origin/main
 ```
 
 - Branch prefixes: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`. Lowercase, hyphen-separated, one concern per branch.
