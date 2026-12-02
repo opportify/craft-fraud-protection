@@ -12,7 +12,7 @@
 - [Getting Started](#getting-started)
     - [Installation](#installation)
     - [Configuration](#configuration)
-- [What Gets Screened](#what-gets-screened)
+- [What Gets Checked for Fraud](#what-gets-checked-for-fraud)
     - [User Registrations](#user-registrations)
     - [Formie](#formie)
     - [Contact Form](#contact-form)
@@ -34,9 +34,9 @@
 
 ## Overview
 
-This plugin connects [Craft CMS](https://craftcms.com) to [Opportify Fraud Protection](https://www.opportify.ai/?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem). Each screened submission gets a risk **score** (200 to 1000), a risk **level** (`lowest`, `low`, `medium`, `high`, `highest`) and the **factors** that contributed to it, based on email, IP, content, session and velocity signals.
+This plugin connects [Craft CMS](https://craftcms.com) to [Opportify Fraud Protection](https://www.opportify.ai/?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem). Opportify analyzes 100+ signals, including email, IP, content, session and velocity, to check each sign-up, form and order for fraud. Each one gets a risk **score** from 200 (low risk) to 1000 (high risk), a risk **level** (`lowest`, `low`, `medium`, `high`, `highest`) and the **factors** that contributed to it.
 
-Results are advisory risk signals. Out of the box the plugin only scores and logs submissions; you decide whether, and from which risk level, submissions are blocked.
+The risk score is advisory, and you decide what happens next. Out of the box the plugin only checks and logs submissions; you decide whether, and from which risk level, submissions are blocked.
 
 This plugin uses Fraud Protection only. [Email Insights](https://www.opportify.ai/products/email-insights?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem) and [IP Insights](https://www.opportify.ai/products/ip-insights?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem) are also available as standalone APIs when you only need one signal.
 
@@ -83,7 +83,7 @@ php craft plugin/install opportify-fraud-protection
     ```
 
 2. In the control panel, go to **Settings → Plugins → Opportify Fraud Protection** and enter `$OPPORTIFY_API_KEY` in the **API Key** field. Using an [environment variable](https://craftcms.com/docs/5.x/configure.html#control-panel-settings) keeps the key out of project config and out of version control.
-3. Choose what to screen, the **Risk level** and whether to **Block risky submissions**.
+3. Choose what to check for fraud, the **Risk level** and whether to **Block risky submissions**.
 
 Every setting can also be set in `config/opportify-fraud-protection.php`, which overrides the control panel and can differ per environment:
 
@@ -113,27 +113,27 @@ return [
 | Setting | Default | Description |
 |---|---|---|
 | `apiKey` | none | Your Opportify API key, or an environment variable reference such as `$OPPORTIFY_API_KEY`. |
-| `screenRegistrations` | `true` | Screen new front-end user registrations. |
-| `screenContactForm` | `true` | Screen Contact Form submissions. |
-| `screenFreeform` | `true` | Screen Freeform submissions. |
-| `screenWheelForm` | `true` | Screen Wheel Form submissions. |
-| `screenCommerceCheckouts` | `true` | Screen Craft Commerce checkouts. |
+| `screenRegistrations` | `true` | Check new front-end sign-ups for fraud. |
+| `screenContactForm` | `true` | Check Contact Form messages for fraud. |
+| `screenFreeform` | `true` | Check Freeform submissions for fraud. |
+| `screenWheelForm` | `true` | Check Wheel Form submissions for fraud. |
+| `screenCommerceCheckouts` | `true` | Check Craft Commerce orders for fraud at checkout. |
 | `blockingEnabled` | `false` | Block registrations and form submissions at or above `riskThreshold`. When off, they are only flagged in the log. Does not apply to Commerce checkouts. |
 | `blockCommerceCheckouts` | `false` | Stop Commerce payments at or above `riskThreshold`. When off, checkouts are only scored and the result is recorded on the order. |
 | `riskThreshold` | `highest` | Lowest risk level that is flagged or blocked. |
 | `blockedMessage` | see above | Error shown on the email field of a blocked registration, as the form error of a blocked Freeform or Wheel Form submission, and as the payment error of a blocked checkout. Translatable in the `site` category. |
 | `timeout` | `3.0` | Seconds to wait for the API before letting the submission through. |
-| `logResults` | `true` | Write one line per screening to the plugin's log file. |
+| `logResults` | `true` | Write one line per check to the plugin's log file. |
 | `browserSignalsEnabled` | `false` | Load the Opportify browser script on front-end pages. Accepts `true`, `false` or an environment variable reference. See [Browser Signals](#browser-signals). |
 | `browserSignalsPublicKey` | none | Your Opportify public key (starts with `pk_`), or an environment variable reference such as `$OPPORTIFY_PUBLIC_KEY`. |
 
-## What Gets Screened
+## What Gets Checked for Fraud
 
 ### User Registrations
 
-New accounts created by guests through Craft's front-end registration form (the [`users/save-user` action](https://craftcms.com/docs/5.x/reference/controller-actions.html)) are screened before the user is saved, with `submissionType` `registration`. The plugin sends the email address, first and last name, username (when it differs from the email) and the visitor's IP address.
+New accounts created by guests through Craft's front-end registration form (the [`users/save-user` action](https://craftcms.com/docs/5.x/reference/controller-actions.html)) are checked for fraud before the user is saved, with `submissionType` `registration`. The plugin sends the email address, first and last name, username (when it differs from the email) and the visitor's IP address.
 
-Users created in the control panel, from the console or by other plugins are not screened.
+Users created in the control panel, from the console or by other plugins are not checked.
 
 ### Formie
 
@@ -146,17 +146,17 @@ Fields are matched by type: the first **Email**, **Name**, **Phone**, **Address*
 
 ### Contact Form
 
-When the [Contact Form](https://github.com/craftcms/contact-form) plugin is installed, its submissions are screened with `submissionType` `contactForm` (sender email, name, subject and message). A blocked submission is marked as spam on Contact Form's `beforeSend` event: the email is not sent and the visitor sees the normal success message.
+When the [Contact Form](https://github.com/craftcms/contact-form) plugin is installed, its messages are checked for fraud with `submissionType` `contactForm` (sender email, name, subject and message). A blocked submission is marked as spam on Contact Form's `beforeSend` event: the email is not sent and the visitor sees the normal success message.
 
 ### Freeform
 
-When [Freeform](https://plugins.craftcms.com/freeform) 5 is installed, its submissions are screened with `submissionType` `contactForm`. The check runs on Freeform's form `afterValidate` event, after Freeform has validated the last page of the form and before the submission is saved, so incomplete or invalid submissions are not sent. Turn it off with the **Freeform submissions** setting.
+When [Freeform](https://plugins.craftcms.com/freeform) 5 is installed, its submissions are checked for fraud with `submissionType` `contactForm`. The check runs on Freeform's form `afterValidate` event, after Freeform has validated the last page of the form and before the submission is saved, so incomplete or invalid submissions are not sent. Turn it off with the **Freeform submissions** setting.
 
 Fields are matched by type: the first **Email**, **Phone** (a second one is sent as `phone2`), **Textarea** and **Website** fields, plus **Text** fields with one of the [handles listed below](#field-handles). When blocking is on, a blocked submission is not saved and the form shows your blocked message as a form error.
 
 ### Wheel Form
 
-When [Wheel Form](https://plugins.craftcms.com/wheelform) 4 is installed, its submissions are screened with `submissionType` `contactForm`. The check runs on Wheel Form's `afterValidate` event, after Wheel Form has validated the posted values and before the message is saved or emailed. Turn it off with the **Wheel Form submissions** setting.
+When [Wheel Form](https://plugins.craftcms.com/wheelform) 4 is installed, its submissions are checked for fraud with `submissionType` `contactForm`. The check runs on Wheel Form's `afterValidate` event, after Wheel Form has validated the posted values and before the message is saved or emailed. Turn it off with the **Wheel Form submissions** setting.
 
 Fields are matched by type: the first **Email**, **Telephone** (a second one is sent as `phone2`) and **Textarea** fields, plus **Text** fields with one of the [handles listed below](#field-handles). When blocking is on, a blocked submission is not saved or emailed, and Wheel Form returns your blocked message under the `form` error key, like its other form errors.
 
@@ -180,24 +180,24 @@ Formie **Single-line Text**, Freeform **Text** and Wheel Form **Text** fields ar
 
 ### Craft Commerce
 
-When [Craft Commerce](https://plugins.craftcms.com/commerce) 5 is installed, checkouts are screened with `submissionType` `checkout`. Turn it off with the **Commerce checkouts** setting.
+When [Craft Commerce](https://plugins.craftcms.com/commerce) 5 is installed, orders are checked for fraud at checkout with `submissionType` `checkout`. Turn it off with the **Orders at checkout** setting.
 
 The check runs when the customer submits payment (`commerce/payments/pay`), on the payments service's `beforeProcessPaymentEvent` event. Commerce triggers it after it has validated and recalculated the cart and before it calls the payment gateway, so a blocked checkout is never charged and the order stays a cart. The plugin sends the order's email address, the visitor's IP address, [Request Context](#request-context) and [browser signals](#browser-signals) from the payment request, and these billing address fields: first, last and full name, organization (`companyName`), address lines 1 and 2, city (`locality`), region (`administrativeArea`), country code and postal code. Craft addresses have no phone attribute; if your address field layout has a custom field with the handle `phone`, `phoneNumber` or `telephone`, it is sent as `phone1`.
 
-Checkouts are in monitor mode by default, even when **Block risky submissions** is on: the result is recorded and the payment continues. Turn on **Block risky Commerce checkouts** to stop payments at or above the risk level. Commerce then shows your blocked message as the payment error and the customer can review the cart.
+Checkouts are in monitor mode by default, even when **Block risky submissions** is on: the result is recorded and the payment continues. Turn on **Block risky orders** to stop payments at or above the risk level. Commerce then shows your blocked message as the payment error and the customer can review the cart.
 
-The latest result of each order (outcome, risk level, score and top factor codes, no personal data) is stored in the plugin's own table and shown in the **Fraud Protection** panel of the order's page in the control panel. A declined and retried payment is screened again and replaces the earlier result.
+The latest result of each order (outcome, risk level, score and top factor codes, no personal data) is stored in the plugin's own table and shown in the **Fraud Protection** panel of the order's page in the control panel. A declined and retried payment is checked again and replaces the earlier result.
 
-Not screened:
+Not checked:
 
 - Orders created or paid in the control panel, from the console or while an admin impersonates a customer, because there is no visitor to score.
 - Payments towards an order that is already complete, such as a later partial payment.
 
-Stores that allow checkout without payment (`commerce/cart/complete`) are screened when the order is completed, but only in monitor mode: Commerce has no event that can stop that completion, so the result is recorded on the order and the order is completed.
+Stores that allow checkout without payment (`commerce/cart/complete`) are checked when the order is completed, but only in monitor mode: Commerce has no event that can stop that completion, so the result is recorded on the order and the order is completed.
 
 ### Your Own Forms
 
-Screen any other form from a module or plugin:
+Check any other form for fraud from a module or plugin:
 
 ```php
 use opportify\fraudprotection\Plugin;
@@ -233,7 +233,7 @@ if ($decision->isBlocked()) {
 
 ## Browser Signals
 
-Browser signals are off by default. When you turn them on, the plugin loads the [Opportify Fraud Protection script](https://www.opportify.ai/docs/fraud-protection/js-script/overview) on your front-end pages. The script observes how visitors interact with your forms, such as typing, pointer movement and timing, and checks for automation tools. It adds two hidden fields to every form, `opportifyToken` and `opportifyFormUUID`. When a registration, form submission or Commerce payment is screened, the plugin forwards them so the score can include these signals. Payment forms that a gateway's JavaScript submits for you may not post these fields; those checkouts are screened without them.
+Browser signals are off by default. When you turn them on, the plugin loads the [Opportify Fraud Protection script](https://www.opportify.ai/docs/fraud-protection/js-script/overview) on your front-end pages. The script observes how visitors interact with your forms, such as typing, pointer movement and timing, and checks for automation tools. It adds two hidden fields to every form, `opportifyToken` and `opportifyFormUUID`. When a sign-up, form submission or Commerce payment is checked, the plugin forwards them so the score can include these signals. Payment forms that a gateway's JavaScript submits for you may not post these fields; those checkouts are checked without them.
 
 The plugin loads the script with submit interception turned off, so it never submits or changes your forms:
 
@@ -241,7 +241,7 @@ The plugin loads the script with submit interception turned off, so it never sub
 <script src="https://cdn.opportify.ai/f/v1.3.8.min.js" data-opportify-key="pk_..." data-opty-intercept="disabled" async></script>
 ```
 
-It is registered through Craft's View API on front-end page requests only. Control panel pages, previews and console requests do not load it. If the token is missing, for example because the script was blocked or the visitor has JavaScript turned off, the submission is screened without it as before.
+It is registered through Craft's View API on front-end page requests only. Control panel pages, previews and console requests do not load it. If the token is missing, for example because the script was blocked or the visitor has JavaScript turned off, the submission is checked without it as before.
 
 ### Setup
 
@@ -278,7 +278,7 @@ Start in monitor mode, review the log for a while, then turn on blocking at the 
 
 ## Data Sent to Opportify
 
-Each screening sends one HTTPS request to `https://api.opportify.ai/intel/v1/fraud/analyze` with your API key in the `x-opportify-token` header. The JSON body contains only the fields available for that submission:
+Each check sends one HTTPS request to `https://api.opportify.ai/intel/v1/fraud/analyze` with your API key in the `x-opportify-token` header. The JSON body contains only the fields available for that submission:
 
 | Field | Registration | Formie | Contact Form | Freeform, Wheel Form | Commerce |
 |---|---|---|---|---|---|
@@ -315,7 +315,7 @@ For submissions made on the front end, the plugin also sends the visitor's reque
 
 A key is sent only when the header is present and not empty, and values are shortened to 512 characters. The IP address stays in `userIp`. Requests from the control panel, the console, or an admin impersonating a user send no visitor IP, Request Context or browser fields, because they describe the person acting rather than the visitor. You can remove any of these keys in a [`beforeScreen`](#events) listener through `$event->request->requestContext`.
 
-You are responsible for telling visitors that their submissions are screened by a third party, for example in your privacy policy. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy) and [API documentation](https://www.opportify.ai/docs) for how the data is processed.
+You are responsible for telling visitors that their submissions are checked for fraud by a third party, for example in your privacy policy. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy) and [API documentation](https://www.opportify.ai/docs) for how the data is processed.
 
 ## Handling Errors
 
@@ -335,7 +335,7 @@ Fraud Protection API error: the rate limit was exceeded (HTTP 429, errorCode TOO
 
 ## Logs
 
-With **Log results** on, each screening writes one line to `storage/logs/opportify-fraud-protection-YYYY-MM-DD.log`:
+With **Log results** on, each check writes one line to `storage/logs/opportify-fraud-protection-YYYY-MM-DD.log`:
 
 ```
 Fraud Protection: submissionType=registration outcome=flagged level=highest score=930 factors=email:disposable,ip:datacenter source=registration
@@ -347,7 +347,7 @@ Log lines contain the outcome, risk level, score and factor codes only. Email ad
 
 Both events are triggered on `opportify\fraudprotection\services\Screening` with an `opportify\fraudprotection\events\ScreeningEvent`:
 
-- `Screening::EVENT_BEFORE_SCREEN`: change `$event->request` before it is sent (for example to remove a field), or set `$event->isValid = false` to skip screening.
+- `Screening::EVENT_BEFORE_SCREEN`: change `$event->request` before it is sent (for example to remove a field), or set `$event->isValid = false` to skip the check.
 - `Screening::EVENT_AFTER_SCREEN`: read `$event->decision`, for example to store the score on your own records, or replace it with your own decision.
 
 `$event->source` is `registration`, `formie`, `contact-form`, `freeform`, `wheel-form`, `commerce` or the source you passed to `screen()`.

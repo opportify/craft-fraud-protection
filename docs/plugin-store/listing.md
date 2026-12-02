@@ -8,7 +8,7 @@ Opportify Fraud Protection
 
 ## Short description
 
-Score registrations, form submissions and Commerce checkouts with Opportify Fraud Protection, then flag or block them at the risk level you choose.
+Check sign-ups, forms and Commerce orders for fraud with Opportify. Each one gets a risk score, and you decide what happens next.
 
 ## Long description
 
@@ -16,21 +16,21 @@ Paste everything between the two rules below.
 
 ---
 
-**Opportify Fraud Protection** connects your Craft CMS site to the [Opportify Fraud Protection](https://www.opportify.ai) service. Each screened submission gets a risk score (200 to 1000), a risk level (lowest to highest) and the factors behind it, based on email, IP, content, session and velocity signals.
+**Opportify Fraud Protection** connects your Craft CMS site to the [Opportify Fraud Protection](https://www.opportify.ai) service. Opportify analyzes 100+ signals, including email, IP, content, session and velocity, to check each sign-up, form and order for fraud. Each one gets a risk score from 200 (low risk) to 1000 (high risk), a risk level and the main reasons behind it.
 
-Scores are advisory signals. Out of the box the plugin only scores and logs submissions. You decide whether, and from which risk level, submissions are blocked.
+The risk score is advice, and you decide what happens next. Out of the box the plugin only checks and logs submissions. You choose whether, and from which risk level, submissions are blocked.
 
-This plugin is free and open source (MIT). Screening needs an Opportify account and API key, which is a paid service. [Start a 14-day free trial, no credit card required](https://www.opportify.ai).
+This plugin is free and open source (MIT). To use it, you need an Opportify account and API key (a paid service). [Start a 14-day free trial, no credit card required](https://www.opportify.ai).
 
-### What it screens
+### What it checks for fraud
 
-- **User registrations**: front-end sign-ups are screened before the user is saved.
-- **Formie**: a captcha integration that screens submissions on the server, with nothing shown to visitors.
-- **Freeform**: submissions are screened after validation and before they are saved.
-- **Contact Form**: submissions are screened before the email is sent.
-- **Wheel Form**: submissions are screened before they are saved or emailed.
-- **Craft Commerce**: checkouts are screened when the customer submits payment, before the gateway is called. The result, with its top factors in plain language, appears in a Fraud Protection panel on the order page.
-- **Your own forms**: a PHP API and `beforeScreen` / `afterScreen` events let you screen any custom form.
+- **User registrations**: new sign-ups are checked before the account is created.
+- **Formie**: a captcha integration that checks submissions on your server, with nothing shown to visitors.
+- **Freeform**: submissions are checked after validation and before they are saved.
+- **Contact Form**: submissions are checked before the email is sent.
+- **Wheel Form**: submissions are checked before they are saved or emailed.
+- **Craft Commerce**: orders are checked when the customer pays, before the payment gateway is called. The result, with its top factors in plain language, appears in a Fraud Protection panel on the order page.
+- **Your own forms**: a PHP API and `beforeScreen` / `afterScreen` events let you check any custom form.
 
 ### Features
 
@@ -43,11 +43,11 @@ This plugin is free and open source (MIT). Screening needs an Opportify account 
 
 ### Optional Browser Signals
 
-Browser Signals are off by default. When you turn them on, the plugin loads the Opportify browser script on front-end pages, with submit interception disabled, and forwards its token with each screening so the score can include how visitors interact with your forms. The script observes form interaction, such as typing and pointer movement. Update your privacy notice and follow your consent requirements before you turn it on.
+Browser Signals are off by default. When you turn them on, the plugin loads the Opportify browser script on front-end pages, with submit interception disabled, and forwards its token with each check so the score can include how visitors interact with your forms. The script observes form interaction, such as typing and pointer movement. Update your privacy notice and follow your consent requirements before you turn it on.
 
 ### Data sent to Opportify
 
-Each screening sends one HTTPS request to the Opportify API, with the API key in a request header and nothing in the URL. The body holds only the fields the submission has: email, visitor IP, name, username, phone, company, address, website, subject and message, plus the Request Context and, when enabled, the Browser Signals token. Control panel, console and impersonated requests send no visitor data. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy) and tell your visitors that submissions are screened by a third party.
+Each check sends one HTTPS request to the Opportify API, with the API key in a request header and nothing in the URL. The body holds only the fields the submission has: email, visitor IP, name, username, phone, company, address, website, subject and message, plus the Request Context and, when enabled, the Browser Signals token. Control panel, console and impersonated requests send no visitor data. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy) and tell your visitors that submissions are checked by a third party.
 
 ### Requirements
 

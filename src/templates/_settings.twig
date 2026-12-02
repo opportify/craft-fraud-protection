@@ -17,21 +17,23 @@
 
 <hr>
 
-<h2>{{ 'What to screen'|t(t) }}</h2>
+<h2>{{ 'What to check for fraud'|t(t) }}</h2>
+
+<p>{{ 'Opportify checks each one for fraud and gives it a risk score. You choose what happens next.'|t(t) }}</p>
 
 {{ forms.lightswitchField({
-    label: 'User registrations'|t(t),
-    instructions: 'Screen new accounts created from front-end registration forms (`users/save-user`). Accounts created in the control panel are not screened.'|t(t),
+    label: 'New sign-ups'|t(t),
+    instructions: 'Check new accounts created from front-end sign-up forms (`users/save-user`) for fraud. Accounts created in the control panel are not checked.'|t(t),
     id: 'screenRegistrations',
     name: 'screenRegistrations',
     on: settings.screenRegistrations,
 }) }}
 
 {{ forms.lightswitchField({
-    label: 'Contact Form submissions'|t(t),
+    label: 'Contact Form messages'|t(t),
     instructions: contactFormInstalled
-        ? 'Screen submissions of the Contact Form plugin.'|t(t)
-        : 'Screen submissions of the Contact Form plugin. The Contact Form plugin is not installed.'|t(t),
+        ? 'Check messages sent with the Contact Form plugin for fraud.'|t(t)
+        : 'Check messages sent with the Contact Form plugin for fraud. The Contact Form plugin is not installed.'|t(t),
     id: 'screenContactForm',
     name: 'screenContactForm',
     on: settings.screenContactForm,
@@ -41,8 +43,8 @@
 {{ forms.lightswitchField({
     label: 'Freeform submissions'|t(t),
     instructions: freeformInstalled
-        ? 'Screen Freeform submissions after Freeform validates them and before they are saved.'|t(t)
-        : 'Screen Freeform submissions after Freeform validates them and before they are saved. The Freeform plugin is not installed.'|t(t),
+        ? 'Check Freeform submissions for fraud after Freeform validates them and before they are saved.'|t(t)
+        : 'Check Freeform submissions for fraud after Freeform validates them and before they are saved. The Freeform plugin is not installed.'|t(t),
     id: 'screenFreeform',
     name: 'screenFreeform',
     on: settings.screenFreeform,
@@ -52,8 +54,8 @@
 {{ forms.lightswitchField({
     label: 'Wheel Form submissions'|t(t),
     instructions: wheelFormInstalled
-        ? 'Screen Wheel Form submissions after Wheel Form validates them and before they are saved or emailed.'|t(t)
-        : 'Screen Wheel Form submissions after Wheel Form validates them and before they are saved or emailed. The Wheel Form plugin is not installed.'|t(t),
+        ? 'Check Wheel Form submissions for fraud after Wheel Form validates them and before they are saved or emailed.'|t(t)
+        : 'Check Wheel Form submissions for fraud after Wheel Form validates them and before they are saved or emailed. The Wheel Form plugin is not installed.'|t(t),
     id: 'screenWheelForm',
     name: 'screenWheelForm',
     on: settings.screenWheelForm,
@@ -61,10 +63,10 @@
 }) }}
 
 {{ forms.lightswitchField({
-    label: 'Commerce checkouts'|t(t),
+    label: 'Orders at checkout'|t(t),
     instructions: commerceInstalled
-        ? 'Screen orders when the customer submits payment, before the payment gateway is called. The result is shown on the order page in the control panel.'|t(t)
-        : 'Screen orders when the customer submits payment, before the payment gateway is called. The Commerce plugin is not installed.'|t(t),
+        ? 'Check each order for fraud when the customer submits payment, before the payment gateway is called. The risk score is shown on the order page in the control panel.'|t(t)
+        : 'Check each order for fraud when the customer submits payment, before the payment gateway is called. The Commerce plugin is not installed.'|t(t),
     id: 'screenCommerceCheckouts',
     name: 'screenCommerceCheckouts',
     on: settings.screenCommerceCheckouts,
@@ -79,9 +81,9 @@
 
 <hr>
 
-<h2>{{ 'Risk handling'|t(t) }}</h2>
+<h2>{{ 'What happens next'|t(t) }}</h2>
 
-<p>{{ 'Fraud Protection results are advisory risk signals. By default the plugin only scores and logs submissions. Turn on blocking to stop submissions at or above the risk level you choose. If the API cannot be reached, submissions are always allowed.'|t(t) }}</p>
+<p>{{ 'Risk scores are advisory. By default the plugin only checks and logs submissions. Turn on blocking to stop sign-ups, forms and orders at or above the risk level you choose. If the API cannot be reached, everything is allowed.'|t(t) }}</p>
 
 {{ forms.selectField({
     label: 'Risk level'|t(t),
@@ -95,15 +97,15 @@
 
 {{ forms.lightswitchField({
     label: 'Block risky submissions'|t(t),
-    instructions: 'Off: score and log only. On: block registrations, Contact Form, Freeform and Wheel Form submissions, and mark Formie submissions as spam, when they reach the risk level above. Commerce checkouts have their own setting.'|t(t),
+    instructions: 'Off: check and log only. On: block sign-ups, Contact Form, Freeform and Wheel Form submissions, and mark Formie submissions as spam, when they reach the risk level above. Orders have their own setting.'|t(t),
     id: 'blockingEnabled',
     name: 'blockingEnabled',
     on: settings.blockingEnabled,
 }) }}
 
 {{ forms.lightswitchField({
-    label: 'Block risky Commerce checkouts'|t(t),
-    instructions: 'Off: score and record the result on the order only. On: stop the payment, before the gateway is called, when the order reaches the risk level above. The customer sees the blocked message as the payment error.'|t(t),
+    label: 'Block risky orders'|t(t),
+    instructions: 'Off: record the risk score on the order only. On: stop the payment, before the gateway is called, when the order reaches the risk level above. The customer sees the blocked message as the payment error.'|t(t),
     id: 'blockCommerceCheckouts',
     name: 'blockCommerceCheckouts',
     on: settings.blockCommerceCheckouts,
@@ -112,7 +114,7 @@
 
 {{ forms.textField({
     label: 'Blocked message'|t(t),
-    instructions: 'Shown on the email field of a blocked registration, as the form error of a blocked Freeform or Wheel Form submission, and as the payment error of a blocked checkout. Translatable in the `site` category.'|t(t),
+    instructions: 'Shown on the email field of a blocked sign-up, as the form error of a blocked Freeform or Wheel Form submission, and as the payment error of a blocked checkout. Translatable in the `site` category.'|t(t),
     id: 'blockedMessage',
     name: 'blockedMessage',
     value: settings.blockedMessage,
@@ -124,7 +126,7 @@
 
 <h2>{{ 'Browser signals'|t(t) }}</h2>
 
-<p>{{ 'Loads the Opportify Fraud Protection script on your front-end pages. It observes how visitors interact with your forms, such as typing and pointer movement, to detect bots and fraud, and adds a token to each form. Screened submissions then include these signals. The script never submits or changes your forms, and a missing token never stops a submission.'|t(t) }}</p>
+<p>{{ 'Loads the Opportify Fraud Protection script on your front-end pages. It observes how visitors interact with your forms, such as typing and pointer movement, to detect bots and fraud, and adds a token to each form. The risk score then includes these signals. The script never submits or changes your forms, and a missing token never stops a submission.'|t(t) }}</p>
 
 {{ forms.booleanMenuField({
     label: 'Enable browser signals'|t(t),
@@ -169,7 +171,7 @@
 
 {{ forms.lightswitchField({
     label: 'Log results'|t(t),
-    instructions: 'Write one line per screening (outcome, risk level, score and factor codes, no personal data) to `storage/logs/opportify-fraud-protection-*.log`.'|t(t),
+    instructions: 'Write one line per check (outcome, risk level, score and factor codes, no personal data) to `storage/logs/opportify-fraud-protection-*.log`.'|t(t),
     id: 'logResults',
     name: 'logResults',
     on: settings.logResults,
