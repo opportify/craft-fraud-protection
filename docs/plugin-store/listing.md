@@ -95,7 +95,7 @@ Upload in this order, from `docs/plugin-store/screenshots/`:
 
 | File | Caption |
 |---|---|
-| `01-settings.png` | Settings: the API key comes from an environment variable, and you choose the risk level and whether to block. |
-| `02-commerce-order.png` | Craft Commerce: the Fraud Protection panel on an order, with the score, risk level and top factors in plain language. |
-| `03-blocked-form.png` | When blocking is on, a high-risk form submission shows the message you configured. |
-| `04-browser-signals.png` | Optional Browser Signals, off by default, with the public key read from an environment variable. |
+| `01-settings.png` | Choose what to check for fraud: new sign-ups, Contact Form messages, Freeform and Wheel Form submissions, and orders at checkout. |
+| `02-commerce-order.png` | Every order gets a risk score, with the top factors in plain language, in a Fraud Protection panel on the order page. |
+| `03-blocked-form.png` | When you turn on blocking, a high-risk submission is stopped and the visitor sees the message you write. |
+| `04-browser-signals.png` | Optional Browser Signals, off by default, add how visitors use your forms to the risk score. The public key can come from an environment variable. |
