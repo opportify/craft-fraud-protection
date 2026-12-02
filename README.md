@@ -464,9 +464,11 @@ composer lint       # Code style (Laravel Pint, PSR-12)
 
 Versions follow [Semantic Versioning](https://semver.org/), and the Git tag is the version: `composer.json` has no `version` field.
 
-1. In a pull request, rename the `## Unreleased` heading in `CHANGELOG.md` to `## X.Y.Z - YYYY-MM-DD`, using the release date. The Craft Plugin Store reads release notes from this heading format.
+Changelog entries are written with the change, not at release time. Every pull request with a user-visible change adds its entry to `CHANGELOG.md` in the same pull request, under `## Unreleased`, in the matching section: `### Added`, `### Changed`, `### Fixed`, `### Removed` or `### Security`. Where that isn't possible, open a separate `chore:` changelog pull request alongside the work, before the next release. CI-only, test-only and internal changes need no entry. When you rebase, keep every pull request's entries.
+
+1. In a release pull request, only rename the `## Unreleased` heading in `CHANGELOG.md` to `## X.Y.Z - YYYY-MM-DD`, using the release date. The Craft Plugin Store reads release notes from this heading format.
 2. Merge the pull request. Release Drafter keeps a draft GitHub Release for the next version up to date from the merged pull requests.
-3. Open the draft release, check that its tag is `vX.Y.Z` on `main` and matches the changelog heading (the drafter guesses the version from pull request labels, so correct it if needed), then publish it. Publishing creates the tag. The Craft Plugin Store picks up the new tag automatically, and publishing runs the workflow that tells Packagist about the release. Pushes without a release never update Packagist.
+3. Open the draft release, check that its tag is `vX.Y.Z` on `main` and matches the changelog heading (the drafter guesses the version from pull request labels, so correct it if needed), then publish it. Never publish a release whose notes are still under `## Unreleased` or missing. Publishing creates the tag. The Craft Plugin Store picks up the new tag automatically, and publishing runs the workflow that tells Packagist about the release. Pushes without a release never update Packagist.
 
 ## Support
 

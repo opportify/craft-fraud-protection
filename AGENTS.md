@@ -92,8 +92,11 @@ git diff --cached | grep -iE "(api_key|secret|password|token)" && echo "STOP - c
 ## 5. Versioning and Releases
 
 - Semantic Versioning: breaking change → major, new feature or setting → minor, fix → patch.
-- `CHANGELOG.md` follows Craft's format (`## 1.2.3 - YYYY-MM-DD`, newest first); the Craft Plugin Store reads it for release notes.
-- Release: update `CHANGELOG.md` in a `chore/` PR, merge, then publish a GitHub Release whose tag is the version with a `v` prefix (for example `v1.0.0`). The Plugin Store picks up new tags; `.github/workflows/packagist.yml` notifies Packagist.
+- `CHANGELOG.md` follows Craft's format (`## 1.2.3 - YYYY-MM-DD`, newest first); the Craft Plugin Store reads it for release notes. Entries go under Keep a Changelog sections: `### Added`, `### Changed`, `### Fixed`, `### Removed`, `### Security`.
+- Every PR with a user-visible change adds its changelog entry in the same PR, under `## Unreleased`. Where that isn't possible, open a separate `chore:` changelog PR alongside the work, before the next release. CI-only, test-only and internal changes need no entry.
+- On rebase or when resolving `CHANGELOG.md` conflicts, keep every PR's entries.
+- Release: a `chore/` release PR only renames `## Unreleased` to `## X.Y.Z - YYYY-MM-DD`. Merge it, then publish the drafted GitHub Release whose tag is the version with a `v` prefix (for example `v1.0.0`). The Plugin Store picks up new tags; `.github/workflows/packagist.yml` notifies Packagist.
+- The tag and the changelog heading must agree. Never publish a release whose notes are still under `## Unreleased` or missing.
 - Do not add a `version` field to `composer.json`; the tag is the version.
 
 ## 6. What NOT to Do
