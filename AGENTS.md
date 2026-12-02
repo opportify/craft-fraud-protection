@@ -93,7 +93,7 @@ git diff --cached | grep -iE "(api_key|secret|password|token)" && echo "STOP - c
 
 - Semantic Versioning: breaking change → major, new feature or setting → minor, fix → patch.
 - `CHANGELOG.md` follows Craft's format (`## 1.2.3 - YYYY-MM-DD`, newest first); the Craft Plugin Store reads it for release notes.
-- Release: update `CHANGELOG.md` in a `chore/` PR, merge, then publish a GitHub Release whose tag matches the version (for example `1.0.0`). The Plugin Store picks up new tags; `.github/workflows/packagist.yml` notifies Packagist.
+- Release: update `CHANGELOG.md` in a `chore/` PR, merge, then publish a GitHub Release whose tag is the version with a `v` prefix (for example `v1.0.0`). The Plugin Store picks up new tags; `.github/workflows/packagist.yml` notifies Packagist.
 - Do not add a `version` field to `composer.json`; the tag is the version.
 
 ## 6. What NOT to Do

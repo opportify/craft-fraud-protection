@@ -1,0 +1,101 @@
+# Craft Plugin Store Listing
+
+Copy for the plugin's listing in [Craft Console](https://console.craftcms.com). Each section below maps to a field of the listing form. Keep it in line with `README.md` when features change.
+
+## Plugin name
+
+Opportify Fraud Protection
+
+## Short description
+
+Score registrations, form submissions and Commerce checkouts with Opportify Fraud Protection, then flag or block them at the risk level you choose.
+
+## Long description
+
+Paste everything between the two rules below.
+
+---
+
+**Opportify Fraud Protection** connects your Craft CMS site to the [Opportify Fraud Protection](https://www.opportify.ai) service. Each screened submission gets a risk score (200 to 1000), a risk level (lowest to highest) and the factors behind it, based on email, IP, content, session and velocity signals.
+
+Scores are advisory signals. Out of the box the plugin only scores and logs submissions. You decide whether, and from which risk level, submissions are blocked.
+
+This plugin is free and open source (MIT). Screening needs an Opportify account and API key, which is a paid service. [Start a 14-day free trial, no credit card required](https://www.opportify.ai).
+
+### What it screens
+
+- **User registrations**: front-end sign-ups are screened before the user is saved.
+- **Formie**: a captcha integration that screens submissions on the server, with nothing shown to visitors.
+- **Freeform**: submissions are screened after validation and before they are saved.
+- **Contact Form**: submissions are screened before the email is sent.
+- **Wheel Form**: submissions are screened before they are saved or emailed.
+- **Craft Commerce**: checkouts are screened when the customer submits payment, before the gateway is called. The result, with its top factors in plain language, appears in a Fraud Protection panel on the order page.
+- **Your own forms**: a PHP API and `beforeScreen` / `afterScreen` events let you screen any custom form.
+
+### Features
+
+- **Monitor or block**: start in monitor mode, review the log, then turn on blocking at the risk level that suits your site. Commerce checkouts have their own blocking setting, off by default.
+- **Your message**: blocked visitors see a message you write, such as "We could not process your request."
+- **Fails open**: if the API cannot be reached, times out or returns an error, the submission continues as normal.
+- **Environment variables**: the API key and public key accept references such as `$OPPORTIFY_API_KEY`, so keys stay out of project config. Every setting can also be set in `config/opportify-fraud-protection.php`.
+- **Request Context**: front-end submissions include the visitor's user agent, accept language, referrer (scheme, host and path only) and Client Hints, which help tell scripts apart from browsers.
+- **Privacy-minded logging**: log lines hold the outcome, risk level, score and factor codes only. Emails, names, IP addresses, messages and the API key are never logged.
+
+### Optional Browser Signals
+
+Browser Signals are off by default. When you turn them on, the plugin loads the Opportify browser script on front-end pages, with submit interception disabled, and forwards its token with each screening so the score can include how visitors interact with your forms. The script observes form interaction, such as typing and pointer movement. Update your privacy notice and follow your consent requirements before you turn it on.
+
+### Data sent to Opportify
+
+Each screening sends one HTTPS request to the Opportify API, with the API key in a request header and nothing in the URL. The body holds only the fields the submission has: email, visitor IP, name, username, phone, company, address, website, subject and message, plus the Request Context and, when enabled, the Browser Signals token. Control panel, console and impersonated requests send no visitor data. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy) and tell your visitors that submissions are screened by a third party.
+
+### Requirements
+
+- Craft CMS 5.0 or later and PHP 8.2 or later
+- An Opportify account and API key ([14-day free trial, no credit card required](https://www.opportify.ai))
+- Optional: Formie 3 or 4, Freeform 5, Contact Form 3, Wheel Form 4, Craft Commerce 5
+
+No fraud check catches everything. Fraud Protection adds a risk signal to your existing measures; it does not replace them.
+
+---
+
+## Categories
+
+Suggested, in order:
+
+1. Security
+2. Forms
+3. Commerce (E-commerce)
+
+## Keywords
+
+fraud, fraud protection, spam, risk score, registration, forms, formie, freeform, contact form, wheel form, commerce, checkout, bot detection, opportify
+
+## License and price
+
+- License: MIT
+- Price: Free
+
+Note: the Plugin Store does not let a plugin submitted as free become commercial later. A commercial edition can be added later only if the free edition keeps its core functionality.
+
+## URLs
+
+| Field | URL |
+|---|---|
+| Repository | https://github.com/opportify/craft-fraud-protection |
+| Documentation | https://github.com/opportify/craft-fraud-protection/blob/main/README.md |
+| Changelog | https://raw.githubusercontent.com/opportify/craft-fraud-protection/main/CHANGELOG.md |
+| Issues | https://github.com/opportify/craft-fraud-protection/issues |
+| Support email | web@opportify.ai |
+| Developer website | https://www.opportify.ai |
+
+## Screenshots
+
+Upload in this order, from `docs/plugin-store/screenshots/`:
+
+| File | Caption |
+|---|---|
+| `01-settings.png` | Settings: the API key comes from an environment variable, and you choose the risk level and whether to block. |
+| `02-commerce-order.png` | Craft Commerce: the Fraud Protection panel on an order, with the score, risk level and top factors in plain language. |
+| `03-blocked-form.png` | When blocking is on, a high-risk form submission shows the message you configured. |
+| `04-browser-signals.png` | Optional Browser Signals, off by default, with the public key read from an environment variable. |

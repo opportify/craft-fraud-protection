@@ -2,7 +2,7 @@
 
 All notable changes to this plugin are documented in this file. Version headings follow the [format the Craft Plugin Store reads](https://craftcms.com/docs/5.x/extend/changelogs-and-updates.html) (`## X.Y.Z - YYYY-MM-DD`, newest first), and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0 - 2026-12-01
 
 ### Added
 
