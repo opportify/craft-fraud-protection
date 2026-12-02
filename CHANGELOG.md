@@ -4,6 +4,8 @@ All notable changes to this plugin are documented in this file. Version headings
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-02
+
 ### Added
 
 - A specific message for each blocked situation, following the order of the Fraud Protection implementation guide: a suggested email correction, an invalid, disposable, no-reply or undeliverable address, a shared inbox, a Tor or open proxy connection, a blocklisted IP or a VPN or cloud provider connection (the network messages only at high and highest risk), then the generic message. Each message is editable in the new **Messages** settings and translatable in the `site` category. Messages never show the score, level or factor codes.
