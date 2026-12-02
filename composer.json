@@ -87,6 +87,7 @@
         "fix": "pint",
         "lint": "pint --test",
         "phpstan": "phpstan analyse --memory-limit=1G",
-        "test": "phpunit"
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-text --coverage-clover=build/coverage/clover.xml"
     }
 }
