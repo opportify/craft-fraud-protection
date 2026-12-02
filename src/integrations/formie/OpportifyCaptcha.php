@@ -40,7 +40,7 @@ class OpportifyCaptcha extends Captcha
 
     public function getDescription(): string
     {
-        return Craft::t('opportify-fraud-protection', 'Scores submissions for fraud risk with [Opportify Fraud Protection](https://www.opportify.ai). Configure the API key and blocking in the plugin settings.');
+        return Craft::t('opportify-fraud-protection', 'Checks submissions for fraud with [Opportify Fraud Protection](https://www.opportify.ai) and gives each one a risk score. Configure the API key and blocking in the plugin settings.');
     }
 
     public function getIconUrl(): string

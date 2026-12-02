@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are documented in this file. Version headings follow the [format the Craft Plugin Store reads](https://craftcms.com/docs/5.x/extend/changelogs-and-updates.html) (`## X.Y.Z - YYYY-MM-DD`, newest first), and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- Plainer wording in the control panel: settings, the Commerce order panel and the Formie integration now say “check … for fraud” and “risk score”. Settings labels now read “What to check for fraud”, “New sign-ups”, “Contact Form messages”, “Orders at checkout”, “What happens next” and “Block risky orders”. Config keys such as `screenRegistrations`, the `Screening` service and the `beforeScreen` / `afterScreen` events are unchanged, so existing code and config keep working.
+
 ## 1.0.0 - 2026-12-01
 
 ### Added
