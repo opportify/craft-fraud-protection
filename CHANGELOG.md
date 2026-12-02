@@ -4,6 +4,12 @@ All notable changes to this plugin are documented in this file. Version headings
 
 ## Unreleased
 
+## 1.1.1 - 2026-12-02
+
+### Changed
+
+- Updated the Plugin Store screenshots and added a Screenshots section to the README. No plugin code changed.
+
 ## 1.1.0 - 2026-12-02
 
 ### Added
