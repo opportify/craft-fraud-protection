@@ -6,17 +6,29 @@ use Craft;
 use craft\helpers\Html;
 use craft\helpers\UrlHelper;
 use opportify\fraudprotection\Plugin;
+use opportify\fraudprotection\screening\Decision;
 use opportify\fraudprotection\screening\SubmissionType;
+use opportify\fraudprotection\services\Screening;
 use verbb\formie\base\Captcha;
+use verbb\formie\base\Field;
 use verbb\formie\elements\Submission;
+use verbb\formie\Formie;
+use WeakMap;
+use yii\base\Event;
 
 /**
  * Formie captcha integration that screens submissions with Fraud Protection.
  *
  * It renders nothing in the browser: it reads the submitted email, name,
- * phone, address and message fields and scores them on the server. When
- * blocking is on and the result meets the configured level, Formie treats the
- * submission as spam. API errors let the submission through.
+ * phone, address and message fields and scores them on the server. API
+ * errors let the submission through.
+ *
+ * The check runs when Formie validates the final submission. When the
+ * message for a blocked submission is about the email address (for example a
+ * suggested correction or a disposable address), it is added as an error on
+ * the Email field, so the visitor can fix the address and submit again. Any
+ * other blocked submission is treated as spam, and Formie's spam settings
+ * decide what the visitor sees.
  *
  * The API key and blocking settings live in the plugin's own settings, so this
  * integration has none of its own. Enable it under Formie → Settings →
@@ -27,6 +39,40 @@ use verbb\formie\elements\Submission;
 class OpportifyCaptcha extends Captcha
 {
     public ?string $handle = 'opportifyFraudProtection';
+
+    /** @var WeakMap<Submission, Decision>|null Decisions per submission, so validation and the captcha call the API once. */
+    private static ?WeakMap $decisions = null;
+
+    /**
+     * Listens for Formie submission validation, to show email messages on
+     * the Email field.
+     */
+    public static function registerValidation(): void
+    {
+        Event::on(Submission::class, Submission::EVENT_AFTER_VALIDATE, [self::class, 'handleAfterValidate']);
+    }
+
+    public static function handleAfterValidate(Event $event): void
+    {
+        $submission = $event->sender;
+        if (! $submission instanceof Submission || $submission->hasErrors() || $submission->isSpam
+            || $submission->validateCurrentPageOnly === true) {
+            return;
+        }
+
+        $screening = Plugin::getInstance()->getScreening();
+        if (! $screening->isVisitorRequest() || ! self::isEnabledFor($submission)) {
+            return;
+        }
+
+        $decision = self::decide($screening, $submission);
+        if (! $decision->isBlocked() || ! $screening->isEmailMessage($decision)) {
+            return;
+        }
+
+        $field = self::emailField($submission);
+        $submission->addError($field !== null ? self::errorAttribute($field) : 'form', $screening->getMessage($decision));
+    }
 
     public static function displayName(): string
     {
@@ -75,12 +121,7 @@ class OpportifyCaptcha extends Captcha
 
     public function validateSubmission(Submission $submission): bool
     {
-        $screening = Plugin::getInstance()->getScreening();
-
-        $request = $screening->createRequest(SubmissionType::ContactForm);
-        SubmissionMapper::fill($request, $submission);
-
-        $decision = $screening->screen($request, 'formie');
+        $decision = self::decide(Plugin::getInstance()->getScreening(), $submission);
 
         if ($decision->isBlocked()) {
             $this->spamReason = sprintf(
@@ -93,5 +134,64 @@ class OpportifyCaptcha extends Captcha
         }
 
         return true;
+    }
+
+    /**
+     * Screens a submission, once per submission.
+     */
+    private static function decide(Screening $screening, Submission $submission): Decision
+    {
+        self::$decisions ??= new WeakMap();
+        if (! isset(self::$decisions[$submission])) {
+            $request = $screening->createRequest(SubmissionType::ContactForm);
+            SubmissionMapper::fill($request, $submission);
+            self::$decisions[$submission] = $screening->screen($request, 'formie');
+        }
+
+        return self::$decisions[$submission];
+    }
+
+    /**
+     * Whether this captcha is turned on for the submission's form.
+     */
+    private static function isEnabledFor(Submission $submission): bool
+    {
+        $form = $submission->getForm();
+        if ($form === null || Formie::$plugin === null) {
+            return false;
+        }
+
+        foreach (Formie::$plugin->getIntegrations()->getAllEnabledCaptchasForForm($form) as $captcha) {
+            if ($captcha instanceof self) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The Email field whose value is screened, see {@see SubmissionMapper}.
+     */
+    private static function emailField(Submission $submission): ?Field
+    {
+        foreach ($submission->getFields() as $field) {
+            $handle = (string) ($field->handle ?? '');
+            if ($handle !== '' && (new \ReflectionClass($field))->getShortName() === 'Email'
+                && trim((string) $submission->getFieldValue($handle)) !== '') {
+                return $field instanceof Field ? $field : null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The error attribute Formie shows on a top-level field (Craft's
+     * `field:handle` syntax).
+     */
+    private static function errorAttribute(Field $field): string
+    {
+        return 'field:'.$field->handle;
     }
 }

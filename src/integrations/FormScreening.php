@@ -26,6 +26,24 @@ final class FormScreening
     }
 
     /**
+     * Screens a submission and returns the error to show when it is blocked:
+     * email messages on the email field, other messages at form level.
+     *
+     * @param  list<array{type: string, handle: string, value: mixed}>  $fields  Fields in the {@see FieldMapper} format.
+     */
+    public static function screenForError(Screening $screening, array $fields, string $source): ?FormError
+    {
+        $decision = self::screen($screening, $fields, $source);
+        if (! $decision->isBlocked()) {
+            return null;
+        }
+
+        $field = $screening->isEmailMessage($decision) ? FieldMapper::emailHandle($fields) : null;
+
+        return new FormError($screening->getMessage($decision), $field);
+    }
+
+    /**
      * Translates form builder field types to {@see FieldMapper} types.
      * Fields of other types are dropped.
      *

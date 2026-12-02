@@ -129,4 +129,16 @@ final class FieldMapperTest extends TestCase
             'submissionType' => 'contactForm',
         ], $request->toPayload());
     }
+
+    public function test_email_handle_is_the_first_email_field_with_a_value(): void
+    {
+        $this->assertSame('workEmail', FieldMapper::emailHandle([
+            ['type' => 'SingleLineText', 'handle' => 'email', 'value' => 'not-an-email-field@example.com'],
+            ['type' => 'Email', 'handle' => 'personalEmail', 'value' => '  '],
+            ['type' => 'Email', 'handle' => 'workEmail', 'value' => 'jane@example.com'],
+            ['type' => 'Email', 'handle' => 'otherEmail', 'value' => 'john@example.com'],
+        ]));
+        $this->assertNull(FieldMapper::emailHandle([['type' => 'Email', 'handle' => '', 'value' => 'jane@example.com']]));
+        $this->assertNull(FieldMapper::emailHandle([]));
+    }
 }

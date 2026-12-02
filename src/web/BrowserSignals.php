@@ -20,12 +20,23 @@ use yii\base\Event;
  * that {@see \opportify\fraudprotection\services\Screening::createRequest()}
  * forwards to the API.
  *
+ * With in-flight email validation on, the `data-opty-email-validation`
+ * attribute is added too: the script then checks email fields as the visitor
+ * types and shows a hint, such as a suggested correction. A form opts out
+ * with `data-opty-email-validation="off"`.
+ *
+ * The script URL comes from the CDN manifest, see {@see ScriptUrl}.
+ *
  * @see https://www.opportify.ai/docs/fraud-protection/js-script/overview
  */
 final class BrowserSignals
 {
-    /** Pinned script version. */
-    public const SCRIPT_URL = 'https://cdn.opportify.ai/f/v1.3.8.min.js';
+    /**
+     * Pinned script, used when the CDN manifest cannot be read.
+     *
+     * @deprecated in 1.1.0. Use {@see ScriptUrl::FALLBACK_URL}; the plugin loads the URL from {@see scriptUrl()}.
+     */
+    public const SCRIPT_URL = ScriptUrl::FALLBACK_URL;
 
     /**
      * Listens for front-end page renders. Console, control panel and preview
@@ -53,7 +64,31 @@ final class BrowserSignals
             return;
         }
 
-        Craft::$app->getView()->registerJsFile(self::SCRIPT_URL, $options, 'opportify-fraud-protection');
+        Craft::$app->getView()->registerJsFile(self::scriptUrl(), $options, 'opportify-fraud-protection');
+    }
+
+    /**
+     * The script URL from the CDN manifest (cached), or the pinned fallback.
+     */
+    public static function scriptUrl(): string
+    {
+        $cache = Craft::$app->getCache();
+        if ($cache === null) {
+            return ScriptUrl::FALLBACK_URL;
+        }
+
+        $resolver = new ScriptUrl($cache, static function (): string {
+            $response = Craft::createGuzzleClient()->get(ScriptUrl::MANIFEST_URL, [
+                'timeout' => ScriptUrl::TIMEOUT,
+                'connect_timeout' => ScriptUrl::TIMEOUT,
+                'headers' => ['Accept' => 'application/json'],
+                'http_errors' => true,
+            ]);
+
+            return (string) $response->getBody();
+        });
+
+        return $resolver->resolve();
     }
 
     /**
@@ -73,11 +108,18 @@ final class BrowserSignals
             return null;
         }
 
-        return [
+        $options = [
             'position' => View::POS_HEAD,
             'data-opportify-key' => $key,
             'data-opty-intercept' => 'disabled',
             'async' => true,
         ];
+
+        if ($settings->isEmailValidationEnabled()) {
+            // A bare attribute turns validation on for every form with an email field.
+            $options['data-opty-email-validation'] = true;
+        }
+
+        return $options;
     }
 }

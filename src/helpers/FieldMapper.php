@@ -84,6 +84,23 @@ final class FieldMapper
         }
     }
 
+    /**
+     * The handle of the field whose value is sent as the email address: the
+     * first Email field with a value. Null when there is none.
+     *
+     * @param  list<array{type: string, handle: string, value: mixed}>  $fields
+     */
+    public static function emailHandle(array $fields): ?string
+    {
+        foreach ($fields as $field) {
+            if ($field['type'] === 'Email' && $field['handle'] !== '' && trim(Text::flatten($field['value'])) !== '') {
+                return $field['handle'];
+            }
+        }
+
+        return null;
+    }
+
     private static function applyName(ScreeningRequest $request, mixed $value): void
     {
         if (is_object($value) && (isset($value->firstName) || isset($value->lastName))) {

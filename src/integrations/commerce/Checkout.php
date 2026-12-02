@@ -24,8 +24,9 @@ use yii\base\Event;
  * Commerce's payments service. Commerce triggers it from the customer's
  * `commerce/payments/pay` request after it has validated and recalculated
  * the cart and before the gateway is called, so a blocked checkout is never
- * charged and the order is not completed. Commerce shows the blocked message
- * as the payment error.
+ * charged and the order is not completed. Commerce shows the most specific
+ * message as the payment error (a form-level error: email messages tell the
+ * customer to check the order's email address).
  *
  * Checkout without payment (`commerce/cart/complete`, when the store allows
  * it): Commerce has no event that can stop this completion, so the order is
@@ -140,11 +141,11 @@ final class Checkout
         $request = $screening->createRequest(SubmissionType::Checkout);
         CheckoutMapper::apply($request, $email, $billing);
 
-        return $screening->screen($request, self::SOURCE, $canBlock && $settings->blockCommerceCheckouts);
+        return $screening->screen($request, self::SOURCE, $canBlock && $settings->blockCommerceCheckouts, $canBlock);
     }
 
     /**
-     * @return string|null The blocked message, or null when the checkout continues.
+     * @return string|null The message for a blocked checkout, or null when the checkout continues.
      */
     private static function screenOrder(Order $order, bool $canBlock): ?string
     {
@@ -172,6 +173,6 @@ final class Checkout
             }
         }
 
-        return $decision->isBlocked() ? $screening->getBlockedMessage() : null;
+        return $decision->isBlocked() ? $screening->getMessage($decision) : null;
     }
 }

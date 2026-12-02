@@ -15,6 +15,7 @@ use opportify\fraudprotection\screening\Decision;
 use opportify\fraudprotection\screening\DecisionPolicy;
 use opportify\fraudprotection\screening\RequestContext;
 use opportify\fraudprotection\screening\ScreeningRequest;
+use opportify\fraudprotection\screening\Situation;
 use opportify\fraudprotection\screening\SubmissionType;
 use yii\base\Component;
 
@@ -33,7 +34,8 @@ use yii\base\Component;
  * $decision = $screening->screen($request, 'my-form');
  *
  * if ($decision->isBlocked()) {
- *     // reject the submission
+ *     // reject the submission with $screening->getMessage($decision),
+ *     // on the email field when $screening->isEmailMessage($decision)
  * }
  * ```
  */
@@ -100,8 +102,10 @@ class Screening extends Component
      * @param  string  $source  Where the submission came from, passed to event listeners.
      * @param  bool|null  $blockingEnabled  Whether a result at or above the risk level blocks the
      *                                      submission. Null uses the “Block risky submissions” setting.
+     * @param  bool  $canStop  Whether the caller can stop the submission. Pass false when the result is
+     *                         only recorded, so “Help visitors fix email problems” never reports a block.
      */
-    public function screen(ScreeningRequest $request, string $source = 'custom', ?bool $blockingEnabled = null): Decision
+    public function screen(ScreeningRequest $request, string $source = 'custom', ?bool $blockingEnabled = null, bool $canStop = true): Decision
     {
         $settings = $this->settings();
 
@@ -114,7 +118,7 @@ class Screening extends Component
             ! $before->isValid => Decision::skipped('event'),
             $settings->getApiKey() === '' => Decision::skipped('no_api_key'),
             ! $request->isScreenable() => Decision::skipped('no_email_or_ip'),
-            default => $this->callApi($request, $settings, $blockingEnabled ?? $settings->blockingEnabled),
+            default => $this->callApi($request, $settings, $blockingEnabled ?? $settings->blockingEnabled, $canStop),
         };
 
         if ($this->hasEventHandlers(self::EVENT_AFTER_SCREEN)) {
@@ -131,11 +135,50 @@ class Screening extends Component
     }
 
     /**
-     * The message shown to visitors whose submission is blocked.
+     * The generic message shown to visitors whose submission is blocked.
      */
     public function getBlockedMessage(): string
     {
-        return Craft::t('site', $this->settings()->blockedMessage);
+        return $this->getSituationMessage(Situation::Generic);
+    }
+
+    /**
+     * The most specific message for a blocked decision, translated in the
+     * `site` category. Decisions without a situation get the generic message.
+     */
+    public function getMessage(Decision $decision): string
+    {
+        return $this->getSituationMessage(
+            $decision->situation ?? Situation::Generic,
+            $decision->result?->email?->correction,
+        );
+    }
+
+    /**
+     * Whether a blocked decision's message is about the email address, so it
+     * belongs on the email field.
+     */
+    public function isEmailMessage(Decision $decision): bool
+    {
+        return $decision->situation?->isEmail() ?? false;
+    }
+
+    /**
+     * The message of a situation, translated in the `site` category. For a
+     * correction, `{suggestion}` is replaced with the suggested address; when
+     * there is no suggestion the generic message is used instead.
+     */
+    public function getSituationMessage(Situation $situation, ?string $suggestion = null): string
+    {
+        if ($situation === Situation::EmailCorrection && ($suggestion === null || $suggestion === '')) {
+            $situation = Situation::Generic;
+        }
+
+        $message = $this->translate($this->settings()->getMessage($situation));
+
+        return $situation === Situation::EmailCorrection
+            ? str_replace('{suggestion}', (string) $suggestion, $message)
+            : $message;
     }
 
     /**
@@ -150,7 +193,16 @@ class Screening extends Component
         return $web instanceof Request && self::isVisitorWebRequest($web);
     }
 
-    private function callApi(ScreeningRequest $request, Settings $settings, bool $blockingEnabled): Decision
+    /**
+     * Translates a visitor-facing message in the `site` category, so sites
+     * can translate each message with Craft's static translations.
+     */
+    protected function translate(string $message): string
+    {
+        return Craft::t('site', $message);
+    }
+
+    private function callApi(ScreeningRequest $request, Settings $settings, bool $blockingEnabled, bool $canStop): Decision
     {
         try {
             $result = $this->client($settings)->analyze($request->toPayload());
@@ -161,7 +213,24 @@ class Screening extends Component
             return Decision::error($e->reasonCode());
         }
 
-        return (new DecisionPolicy($blockingEnabled, $settings->getRiskThreshold()))->decide($result);
+        return self::policy($settings, $blockingEnabled, $this->isVisitorRequest(), $canStop)->decide($result);
+    }
+
+    /**
+     * The decision policy for the settings. Email guidance applies only to
+     * submissions made by the visitor: never to control panel, console, API
+     * or imported submissions.
+     */
+    public static function policy(Settings $settings, bool $blockingEnabled, bool $visitorRequest, bool $canStop = true): DecisionPolicy
+    {
+        return new DecisionPolicy(
+            $blockingEnabled,
+            $settings->getRiskThreshold(),
+            emailGuidance: $visitorRequest,
+            helpFixEmail: $settings->helpFixEmail,
+            helpFixRole: $settings->helpFixRoleAddress,
+            canStop: $canStop,
+        );
     }
 
     private static function isVisitorWebRequest(Request $web): bool
@@ -188,7 +257,7 @@ class Screening extends Component
         return $this->client;
     }
 
-    private function settings(): Settings
+    protected function settings(): Settings
     {
         /** @var Settings $settings */
         $settings = Plugin::getInstance()->getSettings();

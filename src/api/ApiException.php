@@ -24,9 +24,20 @@ final class ApiException extends RuntimeException
     /**
      * The API answered with a non-2xx status.
      */
+    /** Error codes that mean the plan quota is used up, whatever the HTTP status. */
+    public const QUOTA_ERROR_CODES = ['QUOTA_EXCEEDED'];
+
+    /**
+     * The API answered with a non-2xx status.
+     *
+     * The `errorCode` is read first: the API answers an exhausted quota with
+     * HTTP 403 and `QUOTA_EXCEEDED`, the same status as an invalid key
+     * (`INVALID_TOKEN`), while its reference documents 402 for a quota.
+     */
     public static function fromStatus(int $statusCode, ?string $errorCode): self
     {
         $reason = match (true) {
+            in_array(strtoupper((string) $errorCode), self::QUOTA_ERROR_CODES, true) => 'the plan quota is exhausted',
             $statusCode === 400 => 'the request was rejected as invalid',
             $statusCode === 401, $statusCode === 403 => 'the API key was rejected; check the key in the plugin settings',
             $statusCode === 402 => 'the plan quota is exhausted',

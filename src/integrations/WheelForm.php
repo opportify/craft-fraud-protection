@@ -16,8 +16,9 @@ use yii\base\Event;
  *
  * The check runs on Wheel Form's `afterValidate` event, after Wheel Form has
  * validated the posted values and before the message is saved or emailed. A
- * blocked submission gets an error under the `form` key, so Wheel Form shows
- * it like its other form errors and does not save or send the message.
+ * blocked submission gets an error under the email field's name for email
+ * messages, otherwise under the `form` key, so Wheel Form shows it like its
+ * other errors and does not save or send the message.
  */
 final class WheelForm
 {
@@ -79,10 +80,10 @@ final class WheelForm
         }
 
         $plugin = Plugin::getInstance();
-        $message = self::screen($plugin->getSettings(), $plugin->getScreening(), $fields);
+        $error = self::screen($plugin->getSettings(), $plugin->getScreening(), $fields);
 
-        if ($message !== null) {
-            self::addError($event, $message);
+        if ($error !== null) {
+            self::addError($event, $error->message, $error->field ?? self::ERROR_KEY);
         }
     }
 
@@ -90,26 +91,26 @@ final class WheelForm
      * Screens a submission's fields.
      *
      * @param  list<array{type: string, handle: string, value: mixed}>  $fields  Wheel Form field type, name and value.
-     * @return string|null The message to show when the submission is blocked, otherwise null.
+     * @return FormError|null The error to show when the submission is blocked, otherwise null.
      */
-    public static function screen(Settings $settings, Screening $screening, array $fields): ?string
+    public static function screen(Settings $settings, Screening $screening, array $fields): ?FormError
     {
         if (! $settings->screenWheelForm) {
             return null;
         }
 
-        $decision = FormScreening::screen($screening, FormScreening::mapTypes($fields, self::FIELD_TYPES), self::SOURCE);
-
-        return $decision->isBlocked() ? $screening->getBlockedMessage() : null;
+        return FormScreening::screenForError($screening, FormScreening::mapTypes($fields, self::FIELD_TYPES), self::SOURCE);
     }
 
     /**
-     * Adds a form error, which stops Wheel Form from saving and sending the message.
+     * Adds an error, which stops Wheel Form from saving and sending the message.
+     *
+     * @param  string  $key  Field name, or {@see ERROR_KEY} for a form-level error.
      */
-    public static function addError(MessageEvent $event, string $message): void
+    public static function addError(MessageEvent $event, string $message, string $key = self::ERROR_KEY): void
     {
         $errors = $event->errors;
-        $errors[self::ERROR_KEY] = array_merge((array) ($errors[self::ERROR_KEY] ?? []), [$message]);
+        $errors[$key] = array_merge((array) ($errors[$key] ?? []), [$message]);
         $event->errors = $errors;
     }
 }

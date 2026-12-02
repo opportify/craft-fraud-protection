@@ -14,8 +14,9 @@ use yii\base\Event;
  *
  * The check runs on Freeform's form `afterValidate` event, after Freeform has
  * validated the fields of the last page and before the submission is saved,
- * so only complete, valid submissions are sent. A blocked submission gets a
- * form error and is not saved.
+ * so only complete, valid submissions are sent. A blocked submission is not
+ * saved: email messages are shown on the email field, other messages as a
+ * form error.
  */
 final class Freeform
 {
@@ -64,28 +65,33 @@ final class Freeform
         }
 
         $plugin = Plugin::getInstance();
-        $message = self::screen($plugin->getSettings(), $plugin->getScreening(), $fields);
-
-        if ($message !== null) {
-            $form->addError($message);
-            $event->setValidationOverride(false);
+        $error = self::screen($plugin->getSettings(), $plugin->getScreening(), $fields);
+        if ($error === null) {
+            return;
         }
+
+        $field = $error->field !== null ? $form->getLayout()->getField($error->field) : null;
+        if ($field !== null) {
+            $field->addError($error->message);
+        } else {
+            $form->addError($error->message);
+        }
+
+        $event->setValidationOverride(false);
     }
 
     /**
      * Screens a submission's fields.
      *
      * @param  list<array{type: string, handle: string, value: mixed}>  $fields  Freeform field type, handle and value.
-     * @return string|null The message to show when the submission is blocked, otherwise null.
+     * @return FormError|null The error to show when the submission is blocked, otherwise null.
      */
-    public static function screen(Settings $settings, Screening $screening, array $fields): ?string
+    public static function screen(Settings $settings, Screening $screening, array $fields): ?FormError
     {
         if (! $settings->screenFreeform) {
             return null;
         }
 
-        $decision = FormScreening::screen($screening, FormScreening::mapTypes($fields, self::FIELD_TYPES), self::SOURCE);
-
-        return $decision->isBlocked() ? $screening->getBlockedMessage() : null;
+        return FormScreening::screenForError($screening, FormScreening::mapTypes($fields, self::FIELD_TYPES), self::SOURCE);
     }
 }

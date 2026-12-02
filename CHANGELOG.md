@@ -4,6 +4,24 @@ All notable changes to this plugin are documented in this file. Version headings
 
 ## Unreleased
 
+### Added
+
+- A specific message for each blocked situation, following the order of the Fraud Protection implementation guide: a suggested email correction, an invalid, disposable, no-reply or undeliverable address, a shared inbox, a Tor or open proxy connection, a blocklisted IP or a VPN or cloud provider connection (the network messages only at high and highest risk), then the generic message. Each message is editable in the new **Messages** settings and translatable in the `site` category. Messages never show the score, level or factor codes.
+- Email messages are shown on the email field: on registrations, Formie, Contact Form, Freeform and Wheel Form. Network and generic messages are form-level, and Commerce shows the message as the payment error. Contact Form and Formie keep treating other blocked submissions as spam.
+- “Help visitors fix email problems” setting (`helpFixEmail`, off by default): stops a front-end submission with a fixable email problem and shows the email message even below the risk level. A separate setting (`helpFixRoleAddress`) includes shared inboxes such as `info@`.
+- “In-flight email validation” setting (`emailValidationEnabled`, off by default, accepts an environment variable): with browser signals on, adds `data-opty-email-validation` to the script tag so the script checks email fields as visitors type. Each check uses Email Insights credits, and the typed email address is sent to Opportify before submit.
+- The email and IP signals of the API response (`sources.email`, `sources.ip`) are read into `AnalysisResult::$email` and `AnalysisResult::$ip`, with every field optional. `Decision::$situation`, `Screening::getMessage()` and `Screening::isEmailMessage()` give custom forms the same messages.
+- Log lines name the message key (`message=email_disposable`), and submissions stopped below the risk level are logged with `reason=email_guidance`.
+
+### Fixed
+
+- An exhausted quota is no longer logged as a rejected API key. The API answers it with HTTP 403 and `errorCode` `QUOTA_EXCEEDED`; the plugin now reads the `errorCode` first and logs “the plan quota is exhausted” for 403 or 402. Submissions still continue (fail open).
+
+### Changed
+
+- The browser script URL is read from the CDN manifest (`https://cdn.opportify.ai/f/latest.json`) and cached for two hours. Only `https://cdn.opportify.ai/f/v<version>.min.js` URLs of version 1.4.0 or later are accepted; otherwise the plugin uses the pinned v1.6.0 (previously v1.3.8). v1.4.0 is the first version with in-flight email validation.
+- The default generic message for new installs is now “We couldn't verify some of the details you entered. Please check them and try again.” The setting is labeled **Generic message**. Sites that saved the plugin settings in the control panel keep their saved text; sites that configure everything in `config/opportify-fraud-protection.php` without `blockedMessage` get the new default.
+
 ## 1.0.2 - 2026-12-02
 
 ### Changed

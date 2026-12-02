@@ -22,6 +22,7 @@ final class SettingsTest extends TestCase
         putenv('OPPORTIFY_TEST_PUBLIC_KEY');
         putenv('OPPORTIFY_TEST_BROWSER_SIGNALS');
         putenv('OPPORTIFY_TEST_API_KEY');
+        putenv('OPPORTIFY_TEST_EMAIL_VALIDATION');
     }
 
     public function test_browser_signals_are_off_by_default(): void
@@ -84,7 +85,7 @@ final class SettingsTest extends TestCase
         $this->assertSame('pk_live_abc123', $options['data-opportify-key']);
         $this->assertSame('disabled', $options['data-opty-intercept']);
         $this->assertTrue($options['async']);
-        $this->assertSame('https://cdn.opportify.ai/f/v1.3.8.min.js', BrowserSignals::SCRIPT_URL);
+        $this->assertArrayNotHasKey('data-opty-email-validation', $options);
     }
 
     public function test_script_is_not_loaded_with_an_invalid_key(): void
@@ -142,5 +143,68 @@ final class SettingsTest extends TestCase
 
         $settings->apiKey = 'literal-key';
         $this->assertTrue($settings->isApiKeyLiteral());
+    }
+
+    public function test_guidance_and_email_validation_are_off_by_default(): void
+    {
+        $settings = new Settings();
+
+        $this->assertFalse($settings->helpFixEmail);
+        $this->assertFalse($settings->helpFixRoleAddress);
+        $this->assertFalse($settings->isEmailValidationEnabled());
+    }
+
+    public function test_email_validation_needs_browser_signals(): void
+    {
+        $settings = new Settings();
+        $settings->emailValidationEnabled = true;
+        $settings->browserSignalsPublicKey = 'pk_live_abc123';
+
+        $this->assertFalse($settings->isEmailValidationEnabled());
+        $this->assertNull(BrowserSignals::scriptOptions($settings));
+
+        $settings->browserSignalsEnabled = true;
+        $this->assertTrue($settings->isEmailValidationEnabled());
+    }
+
+    public function test_email_validation_accepts_menu_values_and_env_vars(): void
+    {
+        $settings = new Settings();
+        $settings->browserSignalsEnabled = true;
+
+        $settings->emailValidationEnabled = '1';
+        $this->assertTrue($settings->isEmailValidationEnabled());
+
+        $settings->emailValidationEnabled = '0';
+        $this->assertFalse($settings->isEmailValidationEnabled());
+
+        putenv('OPPORTIFY_TEST_EMAIL_VALIDATION=true');
+        $settings->emailValidationEnabled = '$OPPORTIFY_TEST_EMAIL_VALIDATION';
+        $this->assertTrue($settings->isEmailValidationEnabled());
+
+        $settings->emailValidationEnabled = '$OPPORTIFY_TEST_UNDEFINED';
+        $this->assertFalse($settings->isEmailValidationEnabled());
+
+        $settings->emailValidationEnabled = null;
+        $this->assertFalse($settings->isEmailValidationEnabled());
+    }
+
+    public function test_script_tag_gets_the_email_validation_attribute_when_on(): void
+    {
+        $settings = new Settings();
+        $settings->browserSignalsEnabled = true;
+        $settings->browserSignalsPublicKey = 'pk_live_abc123';
+        $settings->emailValidationEnabled = true;
+
+        $options = BrowserSignals::scriptOptions($settings);
+
+        $this->assertNotNull($options);
+        $this->assertTrue($options['data-opty-email-validation']);
+        $this->assertSame('disabled', $options['data-opty-intercept']);
+    }
+
+    public function test_pinned_script_supports_email_validation(): void
+    {
+        $this->assertSame('https://cdn.opportify.ai/f/v1.6.0.min.js', BrowserSignals::SCRIPT_URL);
     }
 }

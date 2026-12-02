@@ -104,6 +104,7 @@ class Plugin extends BasePlugin
                     $event->captchas[] = OpportifyCaptcha::class;
                 },
             );
+            OpportifyCaptcha::registerValidation();
         }
 
         // Each integration references its plugin's classes only when that plugin is enabled.

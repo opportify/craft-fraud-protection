@@ -7,6 +7,7 @@ use craft\base\Model;
 use craft\behaviors\EnvAttributeParserBehavior;
 use craft\helpers\App;
 use opportify\fraudprotection\screening\RiskLevel;
+use opportify\fraudprotection\screening\Situation;
 
 /**
  * Plugin settings.
@@ -16,6 +17,34 @@ use opportify\fraudprotection\screening\RiskLevel;
  */
 class Settings extends Model
 {
+    /** Default message per situation. {@see Situation::Generic} uses {@see $blockedMessage}. */
+    public const DEFAULT_MESSAGES = [
+        'email_correction' => 'Did you mean {suggestion}? Please confirm your email address.',
+        'email_invalid' => 'The email address provided does not look valid. Please review it.',
+        'email_disposable' => 'Temporary or disposable email addresses are not accepted. Please use a permanent email address.',
+        'email_noreply' => 'This address cannot receive replies. Please use an email address you can check.',
+        'email_undeliverable' => 'We could not confirm this email address with the provider. Could you double-check it?',
+        'email_role' => 'This looks like a shared inbox. For your account, please use a personal email address.',
+        'network_high_risk' => 'The connection you are using was flagged as high risk. Please switch to your regular internet connection to continue.',
+        'network_blocklisted' => 'Your connection was flagged for suspicious activity. Please try a different network or contact support.',
+        'network_unverified' => 'We could not verify your connection. Please try again from a standard home or office network.',
+        'generic' => 'We couldn\'t verify some of the details you entered. Please check them and try again.',
+    ];
+
+    /** Setting that holds the message of each situation. */
+    public const MESSAGE_ATTRIBUTES = [
+        'email_correction' => 'emailCorrectionMessage',
+        'email_invalid' => 'emailInvalidMessage',
+        'email_disposable' => 'emailDisposableMessage',
+        'email_noreply' => 'emailNoReplyMessage',
+        'email_undeliverable' => 'emailUndeliverableMessage',
+        'email_role' => 'emailRoleMessage',
+        'network_high_risk' => 'networkHighRiskMessage',
+        'network_blocklisted' => 'networkBlocklistedMessage',
+        'network_unverified' => 'networkUnverifiedMessage',
+        'generic' => 'blockedMessage',
+    ];
+
     /**
      * Opportify API key. Use an environment variable reference such as
      * `$OPPORTIFY_API_KEY` so the key stays out of project config.
@@ -60,8 +89,50 @@ class Settings extends Model
      */
     public string $riskThreshold = 'highest';
 
-    /** Error shown to a visitor whose registration, form submission or payment is blocked. */
-    public string $blockedMessage = 'We could not process your request. Please contact us if you think this is a mistake.';
+    /**
+     * Generic message shown to a visitor whose registration, form submission
+     * or payment is blocked, when no more specific message applies. Sites
+     * that saved their own text keep it.
+     */
+    public string $blockedMessage = self::DEFAULT_MESSAGES['generic'];
+
+    /** Shown on the email field when the API suggests a correction. `{suggestion}` is replaced with the suggested address. */
+    public string $emailCorrectionMessage = self::DEFAULT_MESSAGES['email_correction'];
+
+    /** Shown on the email field when the address format is not valid. */
+    public string $emailInvalidMessage = self::DEFAULT_MESSAGES['email_invalid'];
+
+    /** Shown on the email field for a disposable address. */
+    public string $emailDisposableMessage = self::DEFAULT_MESSAGES['email_disposable'];
+
+    /** Shown on the email field for a no-reply address. */
+    public string $emailNoReplyMessage = self::DEFAULT_MESSAGES['email_noreply'];
+
+    /** Shown on the email field when the provider reports the address as undeliverable. */
+    public string $emailUndeliverableMessage = self::DEFAULT_MESSAGES['email_undeliverable'];
+
+    /** Shown on the email field for a shared role inbox, such as `info@`. */
+    public string $emailRoleMessage = self::DEFAULT_MESSAGES['email_role'];
+
+    /** Form-level message for Tor and open proxy connections (high and highest risk only). */
+    public string $networkHighRiskMessage = self::DEFAULT_MESSAGES['network_high_risk'];
+
+    /** Form-level message for a blocklisted IP address (high and highest risk only). */
+    public string $networkBlocklistedMessage = self::DEFAULT_MESSAGES['network_blocklisted'];
+
+    /** Form-level message for VPN and cloud provider connections (high and highest risk only). */
+    public string $networkUnverifiedMessage = self::DEFAULT_MESSAGES['network_unverified'];
+
+    /**
+     * Help visitors fix email problems: stop a submission whose email address
+     * has a suggested correction, an invalid format, or is disposable,
+     * no-reply or undeliverable, and show the email message, even below the
+     * risk level. Off by default.
+     */
+    public bool $helpFixEmail = false;
+
+    /** With {@see $helpFixEmail}, also ask visitors to replace a role address such as `info@`. Off by default. */
+    public bool $helpFixRoleAddress = false;
 
     /** Seconds to wait for the API before letting the submission through. */
     public float $timeout = 3.0;
@@ -82,6 +153,14 @@ class Settings extends Model
      * Null (an unset environment variable) means “not configured”.
      */
     public ?string $browserSignalsPublicKey = null;
+
+    /**
+     * In-flight email validation: the browser script checks email fields as
+     * the visitor types. Works only while browser signals are on. Each check
+     * uses Email Insights credits. `true`, `false` or an environment variable
+     * reference such as `$OPPORTIFY_EMAIL_VALIDATION`.
+     */
+    public bool|string|null $emailValidationEnabled = false;
 
     /**
      * The API key with environment variables resolved.
@@ -108,6 +187,27 @@ class Settings extends Model
     public function isBrowserSignalsEnabled(): bool
     {
         return App::parseBooleanEnv($this->browserSignalsEnabled) ?? false;
+    }
+
+    /**
+     * Whether in-flight email validation is on, with environment variables
+     * resolved. Always false while browser signals are off, because the
+     * browser script runs the validation.
+     */
+    public function isEmailValidationEnabled(): bool
+    {
+        return $this->isBrowserSignalsEnabled() && (App::parseBooleanEnv($this->emailValidationEnabled) ?? false);
+    }
+
+    /**
+     * The message saved for a situation, before translation. An empty setting
+     * falls back to the default text.
+     */
+    public function getMessage(Situation $situation): string
+    {
+        $value = trim((string) $this->{self::MESSAGE_ATTRIBUTES[$situation->value]});
+
+        return $value !== '' ? $value : self::DEFAULT_MESSAGES[$situation->value];
     }
 
     /**
@@ -153,7 +253,8 @@ class Settings extends Model
         return [
             'apiKey' => Craft::t('opportify-fraud-protection', 'API Key'),
             'riskThreshold' => Craft::t('opportify-fraud-protection', 'Risk level'),
-            'blockedMessage' => Craft::t('opportify-fraud-protection', 'Blocked message'),
+            'blockedMessage' => Craft::t('opportify-fraud-protection', 'Generic message'),
+            'emailCorrectionMessage' => Craft::t('opportify-fraud-protection', 'Suggested correction'),
             'timeout' => Craft::t('opportify-fraud-protection', 'Timeout'),
             'browserSignalsEnabled' => Craft::t('opportify-fraud-protection', 'Enable browser signals'),
             'browserSignalsPublicKey' => Craft::t('opportify-fraud-protection', 'Public key'),
@@ -179,11 +280,12 @@ class Settings extends Model
     protected function defineRules(): array
     {
         return array_merge(parent::defineRules(), [
-            [['apiKey', 'blockedMessage', 'riskThreshold', 'browserSignalsPublicKey'], 'trim'],
+            [['apiKey', 'riskThreshold', 'browserSignalsPublicKey', ...array_values(self::MESSAGE_ATTRIBUTES)], 'trim'],
             [['blockedMessage'], 'required'],
+            [array_values(self::MESSAGE_ATTRIBUTES), 'string', 'max' => 500],
             [['riskThreshold'], 'in', 'range' => array_keys(RiskLevel::options())],
             [['timeout'], 'number', 'min' => 1, 'max' => 10],
-            [['screenRegistrations', 'screenContactForm', 'screenFreeform', 'screenWheelForm', 'screenCommerceCheckouts', 'blockCommerceCheckouts', 'blockingEnabled', 'logResults'], 'boolean'],
+            [['screenRegistrations', 'screenContactForm', 'screenFreeform', 'screenWheelForm', 'screenCommerceCheckouts', 'blockCommerceCheckouts', 'blockingEnabled', 'helpFixEmail', 'helpFixRoleAddress', 'logResults'], 'boolean'],
             [['browserSignalsPublicKey'], 'validateBrowserSignalsPublicKey', 'skipOnEmpty' => false],
         ]);
     }

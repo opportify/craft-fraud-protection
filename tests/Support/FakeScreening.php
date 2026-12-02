@@ -3,8 +3,8 @@
 namespace opportify\fraudprotection\tests\Support;
 
 use opportify\fraudprotection\api\AnalysisResult;
+use opportify\fraudprotection\models\Settings;
 use opportify\fraudprotection\screening\Decision;
-use opportify\fraudprotection\screening\DecisionPolicy;
 use opportify\fraudprotection\screening\RiskLevel;
 use opportify\fraudprotection\screening\ScreeningRequest;
 use opportify\fraudprotection\screening\SubmissionType;
@@ -13,7 +13,8 @@ use opportify\fraudprotection\services\Screening;
 /**
  * A Screening service that needs no Craft application: requests get fixed
  * visitor data, and the API is replaced by a canned result or error. The
- * real {@see DecisionPolicy} turns the result into a decision.
+ * real decision policy ({@see Screening::policy()}) and messages are used,
+ * with {@see FakeScreening::$settings}.
  */
 final class FakeScreening extends Screening
 {
@@ -28,13 +29,23 @@ final class FakeScreening extends Screening
 
     public bool $visitorRequest = true;
 
-    /** @var list<array{request: ScreeningRequest, source: string, blocking: bool|null}> */
+    /** Settings for the decision policy and messages. Blocking and the risk level come from the properties above. */
+    public Settings $settings;
+
+    /** @var list<array{request: ScreeningRequest, source: string, blocking: bool|null, canStop: bool}> */
     public array $calls = [];
 
-    public static function withLevel(RiskLevel $level, int $score = 900, bool $blockingEnabled = false): self
+    public function __construct()
+    {
+        parent::__construct();
+        $this->settings = new Settings();
+        $this->settings->blockedMessage = self::BLOCKED_MESSAGE;
+    }
+
+    public static function withLevel(RiskLevel $level, int $score = 900, bool $blockingEnabled = false, ?AnalysisResult $result = null): self
     {
         $screening = new self();
-        $screening->result = new AnalysisResult($score, $level, ['email:disposable', 'ip:datacenter']);
+        $screening->result = $result ?? new AnalysisResult($score, $level, ['email:disposable', 'ip:datacenter']);
         $screening->blockingEnabled = $blockingEnabled;
 
         return $screening;
@@ -59,20 +70,33 @@ final class FakeScreening extends Screening
         return $request;
     }
 
-    public function screen(ScreeningRequest $request, string $source = 'custom', ?bool $blockingEnabled = null): Decision
+    public function screen(ScreeningRequest $request, string $source = 'custom', ?bool $blockingEnabled = null, bool $canStop = true): Decision
     {
-        $this->calls[] = ['request' => $request, 'source' => $source, 'blocking' => $blockingEnabled];
+        $this->calls[] = ['request' => $request, 'source' => $source, 'blocking' => $blockingEnabled, 'canStop' => $canStop];
 
         if ($this->result === null) {
             return Decision::error('connection');
         }
 
-        return (new DecisionPolicy($blockingEnabled ?? $this->blockingEnabled, $this->threshold))->decide($this->result);
+        $this->settings->riskThreshold = $this->threshold->value;
+
+        return self::policy($this->settings, $blockingEnabled ?? $this->blockingEnabled, $this->visitorRequest, $canStop)
+            ->decide($this->result);
     }
 
-    public function getBlockedMessage(): string
+    protected function settings(): Settings
     {
-        return self::BLOCKED_MESSAGE;
+        return $this->settings;
+    }
+
+    /** @var list<string> Messages that were translated, in order. */
+    public array $translated = [];
+
+    protected function translate(string $message): string
+    {
+        $this->translated[] = $message;
+
+        return $message;
     }
 
     public function isVisitorRequest(): bool

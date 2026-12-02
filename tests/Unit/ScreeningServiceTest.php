@@ -359,4 +359,62 @@ final class ScreeningServiceTest extends TestCase
 
         $this->assertTrue((new Screening())->isVisitorRequest());
     }
+
+    private static function apiResultWithSources(int $score, string $level): Response
+    {
+        return new Response(200, [], (string) json_encode([
+            'score' => $score,
+            'level' => $level,
+            'factors' => ['email:disposable-domain'],
+            'sources' => [
+                'email' => ['emailType' => 'disposable', 'isFormatValid' => true, 'isDeliverable' => 'yes'],
+                'ip' => ['connectionType' => 'tor', 'blocklisted' => ['isBlockListed' => false]],
+            ],
+        ]));
+    }
+
+    public function test_visitor_submission_gets_the_email_message_and_logs_it(): void
+    {
+        $this->visitorRequest();
+        $settings = self::settings();
+        $settings->blockingEnabled = true;
+        $this->installPlugin($settings);
+        $this->apiResponds([self::apiResultWithSources(990, 'highest')]);
+        $screening = new Screening();
+
+        $decision = $screening->screen(self::emailRequest(), 'registration');
+
+        $this->assertTrue($decision->isBlocked());
+        $this->assertTrue($screening->isEmailMessage($decision));
+        $this->assertSame(Settings::DEFAULT_MESSAGES['email_disposable'], $screening->getMessage($decision));
+        $this->assertStringContainsString(' message=email_disposable ', $this->app->logged(Logger::LEVEL_INFO)[0]);
+    }
+
+    public function test_non_visitor_submission_never_gets_email_guidance(): void
+    {
+        $settings = self::settings();
+        $settings->blockingEnabled = true;
+        $settings->helpFixEmail = true;
+        $this->installPlugin($settings);
+        $this->apiResponds([self::apiResultWithSources(990, 'highest')]);
+        $screening = new Screening();
+
+        $decision = $screening->screen(self::emailRequest(), 'custom');
+
+        $this->assertFalse($screening->isEmailMessage($decision));
+        $this->assertSame(Settings::DEFAULT_MESSAGES['network_high_risk'], $screening->getMessage($decision));
+    }
+
+    public function test_help_fix_email_stops_a_low_risk_visitor_submission_unless_the_caller_cannot_stop_it(): void
+    {
+        $this->visitorRequest();
+        $settings = self::settings();
+        $settings->helpFixEmail = true;
+        $this->installPlugin($settings);
+        $this->apiResponds([self::apiResultWithSources(300, 'low'), self::apiResultWithSources(300, 'low')]);
+        $screening = new Screening();
+
+        $this->assertTrue($screening->screen(self::emailRequest())->isBlocked());
+        $this->assertFalse($screening->screen(self::emailRequest(), 'commerce', false, false)->isBlocked());
+    }
 }

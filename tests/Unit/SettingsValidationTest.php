@@ -49,7 +49,7 @@ final class SettingsValidationTest extends TestCase
 
         $this->assertFalse($settings->validate());
         $this->assertEqualsCanonicalizing(['riskThreshold', 'blockedMessage', 'timeout'], array_keys($settings->getErrors()));
-        $this->assertSame('Blocked message cannot be blank.', $settings->getFirstError('blockedMessage'));
+        $this->assertSame('Generic message cannot be blank.', $settings->getFirstError('blockedMessage'));
     }
 
     public function test_an_unknown_risk_level_falls_back_to_highest(): void
