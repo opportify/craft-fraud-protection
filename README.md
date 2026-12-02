@@ -377,7 +377,7 @@ Versions follow [Semantic Versioning](https://semver.org/), and the Git tag is t
 
 1. In a pull request, rename the `## Unreleased` heading in `CHANGELOG.md` to `## X.Y.Z - YYYY-MM-DD`, using the release date. The Craft Plugin Store reads release notes from this heading format.
 2. Merge the pull request. Release Drafter keeps a draft GitHub Release for the next version up to date from the merged pull requests.
-3. Open the draft release, check that its tag is `vX.Y.Z` on `main` and matches the changelog heading (the drafter guesses the version from pull request labels, so correct it if needed), then publish it. Publishing creates the tag. The Craft Plugin Store and Packagist pick up the new tag automatically, and publishing also runs the workflow that notifies Packagist right away.
+3. Open the draft release, check that its tag is `vX.Y.Z` on `main` and matches the changelog heading (the drafter guesses the version from pull request labels, so correct it if needed), then publish it. Publishing creates the tag. The Craft Plugin Store picks up the new tag automatically, and publishing runs the workflow that tells Packagist about the release. Pushes without a release never update Packagist.
 
 ## Support
 
