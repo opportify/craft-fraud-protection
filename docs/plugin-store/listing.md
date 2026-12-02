@@ -69,7 +69,7 @@ Suggested, in order:
 
 ## Keywords
 
-fraud, fraud protection, spam, risk score, registration, forms, formie, freeform, contact form, wheel form, commerce, checkout, bot detection, opportify
+fraud, fraud protection, spam, risk score, registration, forms, formie, freeform, contact form, wheel form, commerce, checkout, bot detection, opportify, security, cybersecurity, fraud prevention, fraud detection, risk scoring, wheelform
 
 ## License and price
 
@@ -86,7 +86,7 @@ Note: the Plugin Store does not let a plugin submitted as free become commercial
 | Documentation | https://github.com/opportify/craft-fraud-protection/blob/main/README.md |
 | Changelog | https://raw.githubusercontent.com/opportify/craft-fraud-protection/main/CHANGELOG.md |
 | Issues | https://github.com/opportify/craft-fraud-protection/issues |
-| Support email | web@opportify.ai |
+| Support email | support@opportify.ai |
 | Developer website | https://www.opportify.ai |
 
 ## Screenshots
