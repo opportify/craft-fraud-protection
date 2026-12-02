@@ -14,7 +14,15 @@
         "registration",
         "formie",
         "freeform",
-        "commerce"
+        "commerce",
+        "security",
+        "cybersecurity",
+        "fraud-prevention",
+        "fraud-detection",
+        "bot-detection",
+        "risk-scoring",
+        "contact-form",
+        "wheelform"
     ],
     "license": "MIT",
     "authors": [

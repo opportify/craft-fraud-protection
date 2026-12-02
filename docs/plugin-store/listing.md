@@ -69,7 +69,7 @@ Suggested, in order:
 
 ## Keywords
 
-fraud, fraud protection, spam, risk score, registration, forms, formie, freeform, contact form, wheel form, commerce, checkout, bot detection, opportify
+fraud, fraud protection, spam, risk score, registration, forms, formie, freeform, contact form, wheel form, commerce, checkout, bot detection, opportify, security, cybersecurity, fraud prevention, fraud detection, risk scoring, wheelform
 
 ## License and price
 
