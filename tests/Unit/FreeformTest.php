@@ -2,6 +2,10 @@
 
 namespace opportify\fraudprotection\tests\Unit;
 
+use opportify\fraudprotection\api\AnalysisResult;
+use opportify\fraudprotection\api\EmailSignals;
+use opportify\fraudprotection\api\IpSignals;
+use opportify\fraudprotection\integrations\FormError;
 use opportify\fraudprotection\integrations\Freeform;
 use opportify\fraudprotection\models\Settings;
 use opportify\fraudprotection\screening\RiskLevel;
@@ -69,7 +73,55 @@ final class FreeformTest extends TestCase
     {
         $screening = FakeScreening::withLevel(RiskLevel::Highest, 950, blockingEnabled: true);
 
-        $this->assertSame(FakeScreening::BLOCKED_MESSAGE, Freeform::screen(new Settings(), $screening, self::fields()));
+        $this->assertEquals(new FormError(FakeScreening::BLOCKED_MESSAGE), Freeform::screen(new Settings(), $screening, self::fields()));
+    }
+
+    public function test_email_message_goes_on_the_email_field(): void
+    {
+        $result = new AnalysisResult(950, RiskLevel::Highest, [], new EmailSignals(type: 'disposable'));
+        $screening = FakeScreening::withLevel(RiskLevel::Highest, blockingEnabled: true, result: $result);
+
+        $this->assertEquals(
+            new FormError(Settings::DEFAULT_MESSAGES['email_disposable'], 'email'),
+            Freeform::screen(new Settings(), $screening, self::fields()),
+        );
+    }
+
+    public function test_email_message_is_form_level_when_no_email_field_has_a_value(): void
+    {
+        $result = new AnalysisResult(950, RiskLevel::Highest, [], new EmailSignals(correction: 'jane@gmail.com'));
+        $screening = FakeScreening::withLevel(RiskLevel::Highest, blockingEnabled: true, result: $result);
+        $screening->visitorRequest = true;
+        $fields = array_values(array_filter(self::fields(), static fn (array $field): bool => $field['type'] !== 'email'));
+
+        $this->assertEquals(
+            new FormError('Did you mean jane@gmail.com? Please confirm your email address.'),
+            Freeform::screen(new Settings(), $screening, $fields),
+        );
+    }
+
+    public function test_network_message_is_form_level(): void
+    {
+        $result = new AnalysisResult(950, RiskLevel::Highest, [], new EmailSignals(), new IpSignals('tor'));
+        $screening = FakeScreening::withLevel(RiskLevel::Highest, blockingEnabled: true, result: $result);
+
+        $this->assertEquals(
+            new FormError(Settings::DEFAULT_MESSAGES['network_high_risk']),
+            Freeform::screen(new Settings(), $screening, self::fields()),
+        );
+    }
+
+    public function test_help_fix_email_stops_a_low_risk_submission_on_the_email_field(): void
+    {
+        $settings = new Settings();
+        $result = new AnalysisResult(300, RiskLevel::Low, [], new EmailSignals(deliverable: 'no'));
+        $screening = FakeScreening::withLevel(RiskLevel::Low, blockingEnabled: false, result: $result);
+        $screening->settings->helpFixEmail = true;
+
+        $this->assertEquals(
+            new FormError(Settings::DEFAULT_MESSAGES['email_undeliverable'], 'email'),
+            Freeform::screen($settings, $screening, self::fields()),
+        );
     }
 
     public function test_a_low_risk_submission_is_not_blocked(): void

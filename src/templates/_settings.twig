@@ -105,22 +105,99 @@
 
 {{ forms.lightswitchField({
     label: 'Block risky orders'|t(t),
-    instructions: 'Off: record the risk score on the order only. On: stop the payment, before the gateway is called, when the order reaches the risk level above. The customer sees the blocked message as the payment error.'|t(t),
+    instructions: 'Off: record the risk score on the order only. On: stop the payment, before the gateway is called, when the order reaches the risk level above. The customer sees the matching message below as the payment error.'|t(t),
     id: 'blockCommerceCheckouts',
     name: 'blockCommerceCheckouts',
     on: settings.blockCommerceCheckouts,
     disabled: not commerceInstalled,
 }) }}
 
+{{ forms.lightswitchField({
+    label: 'Help visitors fix email problems'|t(t),
+    instructions: 'Off by default. On: when the email address has a suggested correction, an invalid format, or is disposable, no-reply or undeliverable, the visitor sees the matching email message and can fix the address, even below the risk level. Applies to front-end sign-ups, forms and payments only.'|t(t),
+    id: 'helpFixEmail',
+    name: 'helpFixEmail',
+    on: settings.helpFixEmail,
+    toggle: 'help-fix-role',
+}) }}
+
+<div id="help-fix-role" class="nested-fields{% if not settings.helpFixEmail %} hidden{% endif %}">
+    {{ forms.lightswitchField({
+        label: 'Also ask for a personal address instead of a shared inbox'|t(t),
+        instructions: 'Show the shared inbox message for addresses such as `info@` or `sales@`, even below the risk level.'|t(t),
+        id: 'helpFixRoleAddress',
+        name: 'helpFixRoleAddress',
+        on: settings.helpFixRoleAddress,
+    }) }}
+</div>
+
+<hr>
+
+<h2>{{ 'Messages'|t(t) }}</h2>
+
+<p>{{ 'What visitors see when a sign-up, form or payment is stopped. The most specific message is used: email messages first, then connection messages (high and highest risk only), then the generic message. Email messages are shown on the email field where the form supports it. Messages never show the risk score. Each one is translatable in the `site` category.'|t(t)|md(inlineOnly=true) }}</p>
+
+{% set emailMessages = {
+    emailCorrectionMessage: {
+        label: 'Suggested correction'|t(t),
+        instructions: 'When the address looks mistyped. `{suggestion}` is replaced with the suggested address.'|t(t),
+    },
+    emailInvalidMessage: {
+        label: 'Invalid address'|t(t),
+        instructions: 'When the address format is not valid.'|t(t),
+    },
+    emailDisposableMessage: {
+        label: 'Disposable address'|t(t),
+        instructions: 'When the address is temporary or disposable.'|t(t),
+    },
+    emailNoReplyMessage: {
+        label: 'No-reply address'|t(t),
+        instructions: 'When the address cannot receive replies.'|t(t),
+    },
+    emailUndeliverableMessage: {
+        label: 'Undeliverable address'|t(t),
+        instructions: 'When the email provider does not confirm the address.'|t(t),
+    },
+    emailRoleMessage: {
+        label: 'Shared inbox'|t(t),
+        instructions: 'When the address is a shared inbox, such as `info@`.'|t(t),
+    },
+    networkHighRiskMessage: {
+        label: 'High-risk connection'|t(t),
+        instructions: 'Form-level. Tor and open proxy connections, at high or highest risk.'|t(t),
+    },
+    networkBlocklistedMessage: {
+        label: 'Blocklisted connection'|t(t),
+        instructions: 'Form-level. IP addresses on a blocklist, at high or highest risk.'|t(t),
+    },
+    networkUnverifiedMessage: {
+        label: 'Unverified connection'|t(t),
+        instructions: 'Form-level. VPN and cloud provider connections, at high or highest risk.'|t(t),
+    },
+} %}
+
+{% for name, field in emailMessages %}
+    {{ forms.textField({
+        label: field.label,
+        instructions: field.instructions,
+        id: name,
+        name: name,
+        value: attribute(settings, name),
+        errors: settings.getErrors(name),
+    }) }}
+{% endfor %}
+
 {{ forms.textField({
-    label: 'Blocked message'|t(t),
-    instructions: 'Shown on the email field of a blocked sign-up, as the form error of a blocked Freeform or Wheel Form submission, and as the payment error of a blocked checkout. Translatable in the `site` category.'|t(t),
+    label: 'Generic message'|t(t),
+    instructions: 'Form-level. Used when no more specific message applies, and where a form cannot show field errors.'|t(t),
     id: 'blockedMessage',
     name: 'blockedMessage',
     value: settings.blockedMessage,
     errors: settings.getErrors('blockedMessage'),
     required: true,
 }) }}
+
+<p class="light">{{ 'Contact Form and Formie show email messages on the email field. Other blocked messages are treated as spam there, as before: Contact Form shows its normal success message, and Formie follows its own spam settings.'|t(t) }}</p>
 
 <hr>
 
@@ -149,7 +226,21 @@
     errors: settings.getErrors('browserSignalsPublicKey'),
 }) }}
 
-<p class="light">{{ 'Before you turn this on: add your site’s domain to the allowed domains in the [Opportify dashboard](https://app.opportify.ai), otherwise the script cannot start. Update your privacy notice to say that the script observes form interaction, such as typing and pointer movement, to detect bots and fraud. If your site sends a Content Security Policy, allow `https://cdn.opportify.ai` in `script-src` and `frame-src`, and `https://api.opportify.ai` and `https://form.opportify.ai` in `connect-src`.'|t(t)|md(inlineOnly=true) }}</p>
+{{ forms.booleanMenuField({
+    label: 'In-flight email validation'|t(t),
+    instructions: 'Off by default. Checks email fields as visitors type and shows a hint before they submit, such as “Did you mean …?” for a mistyped address. Each check uses Email Insights credits, and the typed email address is sent to Opportify before the form is submitted. A form can opt out with `data-opty-email-validation="off"`. Accepts an environment variable such as `$OPPORTIFY_EMAIL_VALIDATION`.'|t(t),
+    id: 'emailValidationEnabled',
+    name: 'emailValidationEnabled',
+    includeEnvVars: true,
+    value: settings.emailValidationEnabled,
+    errors: settings.getErrors('emailValidationEnabled'),
+    disabled: not settings.isBrowserSignalsEnabled(),
+    warning: not settings.isBrowserSignalsEnabled()
+        ? 'Unavailable while browser signals are off: it runs inside the browser script. Turn on browser signals and save first.'|t(t)
+        : null,
+}) }}
+
+<p class="light">{{ 'Before you turn this on: add your site’s domain to the allowed domains in the [Opportify dashboard](https://app.opportify.ai), otherwise the script cannot start. Update your privacy notice to say that the script observes form interaction, such as typing and pointer movement, to detect bots and fraud, and, with in-flight email validation on, that typed email addresses are sent to Opportify for checking before the form is submitted. If your site sends a Content Security Policy, allow `https://cdn.opportify.ai` in `script-src` and `frame-src`, and `https://api.opportify.ai` and `https://form.opportify.ai` in `connect-src`.'|t(t)|md(inlineOnly=true) }}</p>
 
 <hr>
 
@@ -171,7 +262,7 @@
 
 {{ forms.lightswitchField({
     label: 'Log results'|t(t),
-    instructions: 'Write one line per check (outcome, risk level, score and factor codes, no personal data) to `storage/logs/opportify-fraud-protection-*.log`.'|t(t),
+    instructions: 'Write one line per check (outcome, risk level, score, message and factor codes, no personal data) to `storage/logs/opportify-fraud-protection-*.log`.'|t(t),
     id: 'logResults',
     name: 'logResults',
     on: settings.logResults,

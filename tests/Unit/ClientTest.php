@@ -96,6 +96,7 @@ final class ClientTest extends TestCase
         yield 'bad request' => [400, '{"errorCode":"INVALID_REQUEST","errorMessage":"email is invalid"}', 'http_400', 'INVALID_REQUEST'];
         yield 'invalid key' => [403, '{"errorCode":"INVALID_TOKEN"}', 'http_403', 'INVALID_TOKEN'];
         yield 'quota' => [402, '{"errorCode":"QUOTA_EXCEEDED"}', 'http_402', 'QUOTA_EXCEEDED'];
+        yield 'quota answered with 403' => [403, '{"errorCode":"QUOTA_EXCEEDED","errorMessage":"The account has exceeded its allocated quota."}', 'http_403', 'QUOTA_EXCEEDED'];
         yield 'rate limit' => [429, '{"errorCode":"TOO_MANY_REQUESTS"}', 'http_429', 'TOO_MANY_REQUESTS'];
         yield 'server error without body' => [500, '', 'http_500', null];
         yield 'gateway html' => [502, '<html>Bad gateway</html>', 'http_502', null];
@@ -117,6 +118,33 @@ final class ClientTest extends TestCase
             $this->assertStringNotContainsString('jane@example.com', $e->getMessage());
             $this->assertStringNotContainsString(self::API_KEY, $e->getMessage());
             $this->assertStringNotContainsString('email is invalid', $e->getMessage(), 'API messages are not copied into logs.');
+        }
+    }
+
+    /**
+     * @return iterable<string, array{int, string, string}>
+     */
+    public static function errorMessages(): iterable
+    {
+        // What the API answers for an exhausted quota (observed 2026-12-02).
+        yield 'quota, 403' => [403, '{"errorCode":"QUOTA_EXCEEDED"}', 'Fraud Protection API error: the plan quota is exhausted (HTTP 403, errorCode QUOTA_EXCEEDED).'];
+        // What the API reference documents for a quota.
+        yield 'quota, 402' => [402, '{"errorCode":"QUOTA_EXCEEDED"}', 'Fraud Protection API error: the plan quota is exhausted (HTTP 402, errorCode QUOTA_EXCEEDED).'];
+        yield 'quota, 402 without a code' => [402, '', 'Fraud Protection API error: the plan quota is exhausted (HTTP 402).'];
+        yield 'invalid key, 403' => [403, '{"errorCode":"INVALID_TOKEN"}', 'Fraud Protection API error: the API key was rejected; check the key in the plugin settings (HTTP 403, errorCode INVALID_TOKEN).'];
+        yield 'lowercase quota code' => [403, '{"errorCode":"quota_exceeded"}', 'Fraud Protection API error: the plan quota is exhausted (HTTP 403, errorCode quota_exceeded).'];
+    }
+
+    #[DataProvider('errorMessages')]
+    public function test_quota_is_told_apart_from_a_rejected_key(int $status, string $body, string $message): void
+    {
+        $client = $this->client([new Response($status, [], $body)]);
+
+        try {
+            $client->analyze(['email' => 'jane@example.com', 'submissionType' => 'registration']);
+            $this->fail('Expected ApiException');
+        } catch (ApiException $e) {
+            $this->assertSame($message, $e->getMessage());
         }
     }
 

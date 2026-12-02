@@ -13,11 +13,15 @@ final class AnalysisResult
      * @param  int  $score  Composite risk score, 200 (lowest risk) to 1000 (highest risk).
      * @param  RiskLevel  $level  Risk level derived from the score.
      * @param  list<string>  $factors  Top risk factor codes, such as `email:disposable`.
+     * @param  EmailSignals|null  $email  Email signals (`sources.email`), null when the API sent none.
+     * @param  IpSignals|null  $ip  IP signals (`sources.ip`), null when the API sent none.
      */
     public function __construct(
         public readonly int $score,
         public readonly RiskLevel $level,
         public readonly array $factors = [],
+        public readonly ?EmailSignals $email = null,
+        public readonly ?IpSignals $ip = null,
     ) {
     }
 
@@ -44,6 +48,14 @@ final class AnalysisResult
             }
         }
 
-        return new self((int) $score, $level, $factors);
+        $sources = is_array($data['sources'] ?? null) ? $data['sources'] : [];
+
+        return new self(
+            (int) $score,
+            $level,
+            $factors,
+            EmailSignals::fromArray($sources['email'] ?? null),
+            IpSignals::fromArray($sources['ip'] ?? null),
+        );
     }
 }

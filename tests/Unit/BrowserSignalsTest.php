@@ -109,4 +109,34 @@ final class BrowserSignalsTest extends TestCase
 
         BrowserSignals::handleBeforeRenderPageTemplate(new TemplateEvent(['templateMode' => View::TEMPLATE_MODE_CP]));
     }
+
+    public function test_adds_the_email_validation_attribute_and_the_cached_script_url(): void
+    {
+        $settings = self::enabledSettings();
+        $settings->emailValidationEnabled = true;
+        $this->installPlugin($settings);
+        $cache = new \yii\caching\ArrayCache();
+        $cache->set(\opportify\fraudprotection\web\ScriptUrl::CACHE_KEY, 'https://cdn.opportify.ai/f/v1.7.0.min.js');
+        $this->app->cache = $cache;
+        $view = $this->createMock(View::class);
+        $view->expects($this->once())->method('registerJsFile')->with(
+            'https://cdn.opportify.ai/f/v1.7.0.min.js',
+            [
+                'position' => View::POS_HEAD,
+                'data-opportify-key' => 'pk_test_abc123',
+                'data-opty-intercept' => 'disabled',
+                'async' => true,
+                'data-opty-email-validation' => true,
+            ],
+            'opportify-fraud-protection',
+        );
+        $this->app->view = $view;
+
+        BrowserSignals::handleBeforeRenderPageTemplate(new TemplateEvent(['templateMode' => View::TEMPLATE_MODE_SITE]));
+    }
+
+    public function test_script_url_falls_back_without_a_cache(): void
+    {
+        $this->assertSame(\opportify\fraudprotection\web\ScriptUrl::FALLBACK_URL, BrowserSignals::scriptUrl());
+    }
 }

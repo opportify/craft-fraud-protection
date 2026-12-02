@@ -10,14 +10,21 @@ use opportify\fraudprotection\api\AnalysisResult;
 final class Decision
 {
     /**
-     * @param  string|null  $reason  Short code explaining a skipped or failed screening, e.g. `no_api_key` or `http_429`.
+     * @param  string|null  $reason  Short code explaining a skipped or failed screening, e.g. `no_api_key` or `http_429`,
+     *                              or {@see Decision::REASON_EMAIL_GUIDANCE} for a submission stopped below the risk level.
+     * @param  Situation|null  $situation  Why a blocked submission was stopped; picks the visitor's message. Null for
+     *                                     other outcomes.
      */
     public function __construct(
         public readonly Outcome $outcome,
         public readonly ?AnalysisResult $result = null,
         public readonly ?string $reason = null,
+        public readonly ?Situation $situation = null,
     ) {
     }
+
+    /** Reason of a submission stopped below the risk level so the visitor can fix the email address. */
+    public const REASON_EMAIL_GUIDANCE = 'email_guidance';
 
     public static function skipped(string $reason): self
     {
@@ -50,6 +57,10 @@ final class Decision
             if ($this->result->factors !== []) {
                 $parts[] = 'factors='.implode(',', $this->result->factors);
             }
+        }
+
+        if ($this->situation !== null) {
+            $parts[] = 'message='.$this->situation->value;
         }
 
         if ($this->reason !== null) {

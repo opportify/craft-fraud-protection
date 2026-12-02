@@ -18,7 +18,9 @@ use yii\base\ModelEvent;
  *
  * Craft validates the new user before saving it, so the check runs on the
  * user's `beforeValidate` event. A blocked registration gets a validation
- * error on the email field and the user is not saved.
+ * error on the email field with the most specific message (Craft has no
+ * form-level error for registrations, so network and generic messages go
+ * there too) and the user is not saved.
  */
 final class UserRegistration
 {
@@ -58,7 +60,7 @@ final class UserRegistration
         }
 
         if (self::$decisions[$user]->isBlocked()) {
-            $user->addError('email', $plugin->getScreening()->getBlockedMessage());
+            $user->addError('email', $plugin->getScreening()->getMessage(self::$decisions[$user]));
             $event->isValid = false;
         }
     }

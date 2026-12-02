@@ -27,6 +27,9 @@ final class FakeApp
     /** Read by `Yii::t()`. */
     public string $language = 'en-US';
 
+    /** Read by Yii's string validator. */
+    public string $charset = 'UTF-8';
+
     public ?object $request = null;
 
     public ?object $session = null;
@@ -46,6 +49,8 @@ final class FakeApp
     public ?object $security = null;
 
     public ?object $plugins = null;
+
+    public ?\yii\caching\CacheInterface $cache = null;
 
     private ?object $i18n = null;
 
@@ -145,6 +150,11 @@ final class FakeApp
     public function getPlugins(): ?object
     {
         return $this->plugins;
+    }
+
+    public function getCache(): ?\yii\caching\CacheInterface
+    {
+        return $this->cache;
     }
 
     /**

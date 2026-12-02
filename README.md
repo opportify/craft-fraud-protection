@@ -21,7 +21,10 @@
     - [Craft Commerce](#craft-commerce)
     - [Your Own Forms](#your-own-forms)
 - [Browser Signals](#browser-signals)
+    - [In-Flight Email Validation](#in-flight-email-validation)
 - [Monitor and Block Modes](#monitor-and-block-modes)
+- [Messages](#messages)
+    - [Help Visitors Fix Email Problems](#help-visitors-fix-email-problems)
 - [Data Sent to Opportify](#data-sent-to-opportify)
     - [Request Context](#request-context)
 - [Handling Errors](#handling-errors)
@@ -42,12 +45,12 @@ This plugin uses Fraud Protection only. [Email Insights](https://www.opportify.a
 
 | Source | What happens when a submission is blocked |
 |---|---|
-| Front-end user registration | The user is not created; the email field shows your message |
-| [Formie](https://plugins.craftcms.com/formie) forms | Formie handles the submission as spam |
-| [Contact Form](https://plugins.craftcms.com/contact-form) | The email is not sent (Contact Form's spam handling) |
-| [Freeform](https://plugins.craftcms.com/freeform) forms | The submission is not saved; the form shows your message |
-| [Wheel Form](https://plugins.craftcms.com/wheelform) forms | The message is not saved or emailed; the form shows your message |
-| [Craft Commerce](https://plugins.craftcms.com/commerce) checkouts | Off by default (its own setting). The payment is stopped before the gateway is called; the customer sees your message |
+| Front-end user registration | The user is not created; the email field shows the [matching message](#messages) |
+| [Formie](https://plugins.craftcms.com/formie) forms | Email problems are shown on the Email field; other blocks are handled as Formie spam |
+| [Contact Form](https://plugins.craftcms.com/contact-form) | Email problems are shown on the email field; other blocks are not sent (Contact Form's spam handling) |
+| [Freeform](https://plugins.craftcms.com/freeform) forms | The submission is not saved; email problems are shown on the email field, other messages as a form error |
+| [Wheel Form](https://plugins.craftcms.com/wheelform) forms | The message is not saved or emailed; email problems are shown on the email field, other messages as a form error |
+| [Craft Commerce](https://plugins.craftcms.com/commerce) checkouts | Off by default (its own setting). The payment is stopped before the gateway is called; the customer sees the matching message |
 | Your own forms | You decide, using the plugin's PHP API |
 
 [Sign up for Opportify](https://www.opportify.ai/?utm_source=craft-fraud-protection&utm_medium=readme&utm_campaign=developer-ecosystem) to get an API key.
@@ -102,11 +105,16 @@ return [
     'blockingEnabled' => App::env('CRAFT_ENVIRONMENT') === 'production',
     'blockCommerceCheckouts' => false,
     'riskThreshold' => 'highest', // lowest, low, medium, high or highest
-    'blockedMessage' => 'We could not process your request. Please contact us if you think this is a mistake.',
+    'helpFixEmail' => false,
+    'helpFixRoleAddress' => false,
+    'blockedMessage' => "We couldn't verify some of the details you entered. Please check them and try again.",
+    'emailCorrectionMessage' => 'Did you mean {suggestion}? Please confirm your email address.',
+    // ... and the other messages listed under "Messages".
     'timeout' => 3.0,            // seconds, 1 to 10
     'logResults' => true,
     'browserSignalsEnabled' => false,
     'browserSignalsPublicKey' => App::env('OPPORTIFY_PUBLIC_KEY') ?? '',
+    'emailValidationEnabled' => false,
 ];
 ```
 
@@ -121,11 +129,15 @@ return [
 | `blockingEnabled` | `false` | Block registrations and form submissions at or above `riskThreshold`. When off, they are only flagged in the log. Does not apply to Commerce checkouts. |
 | `blockCommerceCheckouts` | `false` | Stop Commerce payments at or above `riskThreshold`. When off, checkouts are only scored and the result is recorded on the order. |
 | `riskThreshold` | `highest` | Lowest risk level that is flagged or blocked. |
-| `blockedMessage` | see above | Error shown on the email field of a blocked registration, as the form error of a blocked Freeform or Wheel Form submission, and as the payment error of a blocked checkout. Translatable in the `site` category. |
+| `helpFixEmail` | `false` | Help visitors fix email problems: stop a submission whose email address has a suggested correction, an invalid format, or is disposable, no-reply or undeliverable, and show the email message, even below `riskThreshold`. See [Help Visitors Fix Email Problems](#help-visitors-fix-email-problems). |
+| `helpFixRoleAddress` | `false` | With `helpFixEmail`, also ask for a personal address instead of a shared inbox such as `info@`. |
+| `blockedMessage` | see [Messages](#messages) | The generic message, used when no more specific message applies. Sites that saved their own text keep it. Translatable in the `site` category. |
+| `emailCorrectionMessage`, `emailInvalidMessage`, `emailDisposableMessage`, `emailNoReplyMessage`, `emailUndeliverableMessage`, `emailRoleMessage`, `networkHighRiskMessage`, `networkBlocklistedMessage`, `networkUnverifiedMessage` | see [Messages](#messages) | The message for each situation. Translatable in the `site` category. |
 | `timeout` | `3.0` | Seconds to wait for the API before letting the submission through. |
 | `logResults` | `true` | Write one line per check to the plugin's log file. |
 | `browserSignalsEnabled` | `false` | Load the Opportify browser script on front-end pages. Accepts `true`, `false` or an environment variable reference. See [Browser Signals](#browser-signals). |
 | `browserSignalsPublicKey` | none | Your Opportify public key (starts with `pk_`), or an environment variable reference such as `$OPPORTIFY_PUBLIC_KEY`. |
+| `emailValidationEnabled` | `false` | In-flight email validation: the browser script checks email fields as visitors type. Works only while browser signals are on. Each check uses Email Insights credits. Accepts `true`, `false` or an environment variable reference. See [In-Flight Email Validation](#in-flight-email-validation). |
 
 ## What Gets Checked for Fraud
 
@@ -142,23 +154,23 @@ The plugin adds an **Opportify Fraud Protection** [captcha integration](https://
 1. Go to **Formie → Settings → Captchas** and enable **Opportify Fraud Protection**.
 2. Edit a form, open its **Settings → Spam** tab and turn it on for that form.
 
-Fields are matched by type: the first **Email**, **Name**, **Phone**, **Address** and **Multi-line Text** fields (a second **Phone** field is sent as `phone2`), plus **Single-line Text** fields with one of the [handles listed below](#field-handles). Submissions are sent with `submissionType` `contactForm`. A blocked submission is handled like any other Formie spam submission, following your Formie spam settings.
+Fields are matched by type: the first **Email**, **Name**, **Phone**, **Address** and **Multi-line Text** fields (a second **Phone** field is sent as `phone2`), plus **Single-line Text** fields with one of the [handles listed below](#field-handles). Submissions are sent with `submissionType` `contactForm`. When the [message](#messages) for a blocked submission is about the email address, it is shown on the Email field when Formie validates the submission, so the visitor can fix it. Any other blocked submission is handled like any other Formie spam submission, following your Formie spam settings.
 
 ### Contact Form
 
-When the [Contact Form](https://github.com/craftcms/contact-form) plugin is installed, its messages are checked for fraud with `submissionType` `contactForm` (sender email, name, subject and message). A blocked submission is marked as spam on Contact Form's `beforeSend` event: the email is not sent and the visitor sees the normal success message.
+When the [Contact Form](https://github.com/craftcms/contact-form) plugin is installed, its messages are checked for fraud with `submissionType` `contactForm` (sender email, name, subject and message) after Contact Form validates them. When the [message](#messages) for a blocked submission is about the email address, it is added as a validation error on the `fromEmail` field, so the visitor can fix it. Any other blocked submission is marked as spam on Contact Form's `beforeSend` event: the email is not sent and the visitor sees the normal success message.
 
 ### Freeform
 
 When [Freeform](https://plugins.craftcms.com/freeform) 5 is installed, its submissions are checked for fraud with `submissionType` `contactForm`. The check runs on Freeform's form `afterValidate` event, after Freeform has validated the last page of the form and before the submission is saved, so incomplete or invalid submissions are not sent. Turn it off with the **Freeform submissions** setting.
 
-Fields are matched by type: the first **Email**, **Phone** (a second one is sent as `phone2`), **Textarea** and **Website** fields, plus **Text** fields with one of the [handles listed below](#field-handles). When blocking is on, a blocked submission is not saved and the form shows your blocked message as a form error.
+Fields are matched by type: the first **Email**, **Phone** (a second one is sent as `phone2`), **Textarea** and **Website** fields, plus **Text** fields with one of the [handles listed below](#field-handles). When blocking is on, a blocked submission is not saved: an email [message](#messages) is shown on the Email field, any other message as a form error.
 
 ### Wheel Form
 
 When [Wheel Form](https://plugins.craftcms.com/wheelform) 4 is installed, its submissions are checked for fraud with `submissionType` `contactForm`. The check runs on Wheel Form's `afterValidate` event, after Wheel Form has validated the posted values and before the message is saved or emailed. Turn it off with the **Wheel Form submissions** setting.
 
-Fields are matched by type: the first **Email**, **Telephone** (a second one is sent as `phone2`) and **Textarea** fields, plus **Text** fields with one of the [handles listed below](#field-handles). When blocking is on, a blocked submission is not saved or emailed, and Wheel Form returns your blocked message under the `form` error key, like its other form errors.
+Fields are matched by type: the first **Email**, **Telephone** (a second one is sent as `phone2`) and **Textarea** fields, plus **Text** fields with one of the [handles listed below](#field-handles). When blocking is on, a blocked submission is not saved or emailed. Wheel Form returns an email [message](#messages) under the email field's name and any other message under the `form` error key, like its other errors.
 
 ### Field Handles
 
@@ -184,7 +196,7 @@ When [Craft Commerce](https://plugins.craftcms.com/commerce) 5 is installed, ord
 
 The check runs when the customer submits payment (`commerce/payments/pay`), on the payments service's `beforeProcessPaymentEvent` event. Commerce triggers it after it has validated and recalculated the cart and before it calls the payment gateway, so a blocked checkout is never charged and the order stays a cart. The plugin sends the order's email address, the visitor's IP address, [Request Context](#request-context) and [browser signals](#browser-signals) from the payment request, and these billing address fields: first, last and full name, organization (`companyName`), address lines 1 and 2, city (`locality`), region (`administrativeArea`), country code and postal code. Craft addresses have no phone attribute; if your address field layout has a custom field with the handle `phone`, `phoneNumber` or `telephone`, it is sent as `phone1`.
 
-Checkouts are in monitor mode by default, even when **Block risky submissions** is on: the result is recorded and the payment continues. Turn on **Block risky orders** to stop payments at or above the risk level. Commerce then shows your blocked message as the payment error and the customer can review the cart.
+Checkouts are in monitor mode by default, even when **Block risky submissions** is on: the result is recorded and the payment continues. Turn on **Block risky orders** to stop payments at or above the risk level. Commerce then shows the matching [message](#messages) as the payment error and the customer can review the cart.
 
 The latest result of each order (outcome, risk level, score and top factor codes, no personal data) is stored in the plugin's own table and shown in the **Fraud Protection** panel of the order's page in the control panel. A declined and retried payment is checked again and replaces the earlier result.
 
@@ -218,16 +230,21 @@ $request->formData = ['referral_code' => $code];
 $decision = $screening->screen($request, 'my-form');
 
 if ($decision->isBlocked()) {
-    // Reject the submission, for example with $screening->getBlockedMessage().
+    // The most specific message for the visitor. Show it on the email
+    // field when isEmailMessage() is true, otherwise as a form error.
+    $message = $screening->getMessage($decision);
+    $onEmailField = $screening->isEmailMessage($decision);
 }
 
 // $decision->outcome: allowed, flagged, blocked, skipped or error
+// $decision->situation: why a blocked submission was stopped, such as Situation::EmailDisposable
 // $decision->result?->score, $decision->result?->level, $decision->result?->factors
+// $decision->result?->email and ->ip: the email and IP signals the messages are based on
 ```
 
 `formData` is shared with the [Request Context](#request-context) keys, which take priority: extra fields are sent only while the total stays within the API's limit of 20 keys, and values are shortened to 512 characters.
 
-`screen()` takes an optional third argument, `blockingEnabled`, to decide for one form whether a result at or above the risk level blocks it; by default the **Block risky submissions** setting decides.
+`screen()` takes an optional third argument, `blockingEnabled`, to decide for one form whether a result at or above the risk level blocks it; by default the **Block risky submissions** setting decides. Pass `false` as the fourth argument, `canStop`, when you only record the result, so **Help visitors fix email problems** never reports a block.
 
 `SubmissionType` has the documented values `registration`, `trial`, `contactForm`, `checkout`, `leadCapture`, `subscription` and `support`.
 
@@ -238,8 +255,10 @@ Browser signals are off by default. When you turn them on, the plugin loads the 
 The plugin loads the script with submit interception turned off, so it never submits or changes your forms:
 
 ```html
-<script src="https://cdn.opportify.ai/f/v1.3.8.min.js" data-opportify-key="pk_..." data-opty-intercept="disabled" async></script>
+<script src="https://cdn.opportify.ai/f/v1.6.0.min.js" data-opportify-key="pk_..." data-opty-intercept="disabled" async></script>
 ```
+
+The script URL comes from `https://cdn.opportify.ai/f/latest.json`, cached for two hours. The plugin uses it only when it is an `https://cdn.opportify.ai/f/v<version>.min.js` URL of version 1.4.0 or later; otherwise, or when the file cannot be read within two seconds, it uses the pinned v1.6.0 and tries again after ten minutes.
 
 It is registered through Craft's View API on front-end page requests only. Control panel pages, previews and console requests do not load it. If the token is missing, for example because the script was blocked or the visitor has JavaScript turned off, the submission is checked without it as before.
 
@@ -251,9 +270,28 @@ It is registered through Craft's View API on front-end page requests only. Contr
 4. In **Settings → Plugins → Opportify Fraud Protection → Browser signals**, set **Enable browser signals** to **Yes** and enter `$OPPORTIFY_PUBLIC_KEY` as the **Public key**. The public key is not a secret, but an environment variable makes it easy to use a test key outside production. The enable setting accepts an environment variable too.
 5. Check that your front-end templates output `{% head %}` or a `</head>` tag (Craft adds the script there), then load a page with a form and confirm in your browser's developer tools that the script loads and the form contains the `opportifyToken` field.
 
+### In-Flight Email Validation
+
+Off by default. With browser signals on, turn on **In-flight email validation** (`emailValidationEnabled`) and the script checks email fields as visitors type, before they submit. It adds the `data-opty-email-validation` attribute to the script tag; see the [email validation guide](https://www.opportify.ai/docs/fraud-protection/js-script/email-validation).
+
+After a pause in typing, the script shows a hint under the field when the address:
+
+- looks mistyped: a clickable “Did you mean …?” suggestion that fills in the correction
+- has an invalid format
+- cannot receive mail
+- is a disposable address
+- is high risk: a neutral “please double-check” prompt
+
+A valid address shows nothing. The hints never stop a submission; the server-side check still decides.
+
+- **Credits:** each check uses your **Email Insights** credits, not Fraud Protection credits.
+- **Privacy:** the typed email address is sent to Opportify before the form is submitted. Say so in your privacy notice.
+- **Opt a form out** with `data-opty-email-validation="off"` on its `<form>` tag.
+- The setting is unavailable while browser signals are off, because the script runs the validation.
+
 ### Privacy notice
 
-The script observes form interaction, such as typing and pointer movement, to detect bots and fraud. Update your privacy notice to tell visitors about this before you turn browser signals on, and follow your consent requirements. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy).
+The script observes form interaction, such as typing and pointer movement, to detect bots and fraud. With in-flight email validation on, it also sends the typed email address to Opportify for checking before the form is submitted. Update your privacy notice to tell visitors about this before you turn browser signals on, and follow your consent requirements. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy).
 
 ### Content Security Policy
 
@@ -275,6 +313,35 @@ See the [Content Security Policy guide](https://www.opportify.ai/docs/fraud-prot
 | Block | Allowed | Blocked and logged as `blocked` |
 
 Start in monitor mode, review the log for a while, then turn on blocking at the level that suits your site.
+
+## Messages
+
+When the plugin stops a sign-up, form or payment, the visitor sees the most specific message, following the order of the [Fraud Protection implementation guide](https://www.opportify.ai/docs/fraud-protection/api-implementation-guide):
+
+| Order | Situation | Read from the API response | Setting | Default text |
+|---|---|---|---|---|
+| 1 | A correction is available | `sources.email.emailCorrection` | `emailCorrectionMessage` | Did you mean {suggestion}? Please confirm your email address. |
+| 2 | Invalid format | `sources.email.isFormatValid` is `false` | `emailInvalidMessage` | The email address provided does not look valid. Please review it. |
+| 3 | Disposable address | `sources.email.emailType` is `disposable` | `emailDisposableMessage` | Temporary or disposable email addresses are not accepted. Please use a permanent email address. |
+| 4 | No-reply address | `sources.email.addressSignals.isNoReply` | `emailNoReplyMessage` | This address cannot receive replies. Please use an email address you can check. |
+| 5 | Undeliverable | `sources.email.isDeliverable` is `"no"` | `emailUndeliverableMessage` | We could not confirm this email address with the provider. Could you double-check it? |
+| 6 | Shared inbox | `sources.email.addressSignals.isRoleAddress` | `emailRoleMessage` | This looks like a shared inbox. For your account, please use a personal email address. |
+| 7 | Tor or open proxy (high and highest risk only) | `sources.ip.connectionType` | `networkHighRiskMessage` | The connection you are using was flagged as high risk. Please switch to your regular internet connection to continue. |
+| 7 | Blocklisted IP (high and highest risk only) | `sources.ip.blocklisted.isBlockListed` | `networkBlocklistedMessage` | Your connection was flagged for suspicious activity. Please try a different network or contact support. |
+| 7 | VPN or cloud provider (high and highest risk only) | `sources.ip.connectionType` | `networkUnverifiedMessage` | We could not verify your connection. Please try again from a standard home or office network. |
+| 8 | Anything else | | `blockedMessage` | We couldn't verify some of the details you entered. Please check them and try again. |
+
+- Email messages are shown on the email field where the form supports field errors; network messages and the generic message are form-level. Craft registrations have no form-level error, so every message is shown on the email field there.
+- Messages never show the score, the risk level or factor codes. Every signal may be missing; a missing signal never matches.
+- Email messages are used only for front-end visitor submissions, never for control panel, console, API or imported submissions.
+- Each message is editable in the settings and translatable through Craft's [static message translations](https://craftcms.com/docs/5.x/system/sites.html#static-message-translations) in the `site` category. `{suggestion}` is replaced with the suggested address.
+- Upgrading from 1.0: **Blocked message** is now **Generic message**. If you saved the plugin settings in the control panel, your saved text is kept.
+
+### Help Visitors Fix Email Problems
+
+Off by default (`helpFixEmail`). With it off, nothing changes: the plugin stops only submissions at or above the risk level, now with the specific message.
+
+With it on, a front-end submission whose email address has a suggested correction, an invalid format, or is disposable, no-reply or undeliverable is stopped with the email message even below the risk level, as the implementation guide recommends, so the visitor can fix a typo before it costs you a lead or an order confirmation. Turn on **Also ask for a personal address instead of a shared inbox** (`helpFixRoleAddress`) to include shared inboxes such as `info@`. This applies to every integration that can stop a submission, including Commerce payments, and is logged with `reason=email_guidance`.
 
 ## Data Sent to Opportify
 
@@ -329,9 +396,11 @@ Fraud Protection API error: the rate limit was exceeded (HTTP 429, errorCode TOO
 |---|---|
 | 400 | The request was rejected as invalid |
 | 402 | The plan quota is exhausted |
-| 403 | The API key was rejected |
+| 403 | The API key was rejected (`errorCode` `INVALID_TOKEN`), or the plan quota is exhausted (`errorCode` `QUOTA_EXCEEDED`) |
 | 429 | The rate limit was exceeded |
 | 5xx | The service is temporarily unavailable |
+
+The [Analyze API reference](https://www.opportify.ai/docs/api-reference/fraud-intel/analyze-fraud) lists 402 for an exhausted quota. In practice the API answers an exhausted quota with HTTP 403 and `errorCode` `QUOTA_EXCEEDED`, the same status as an invalid key, so the plugin reads the `errorCode` first and logs “the plan quota is exhausted” for either status.
 
 ## Logs
 
@@ -339,9 +408,10 @@ With **Log results** on, each check writes one line to `storage/logs/opportify-f
 
 ```
 Fraud Protection: submissionType=registration outcome=flagged level=highest score=930 factors=email:disposable,ip:datacenter source=registration
+Fraud Protection: submissionType=contactForm outcome=blocked level=low score=310 message=email_correction reason=email_guidance source=freeform
 ```
 
-Log lines contain the outcome, risk level, score and factor codes only. Email addresses, names, IP addresses, messages and the API key are never logged.
+Log lines contain the outcome, risk level, score, factor codes and message key only. Email addresses, names, IP addresses, messages and the API key are never logged.
 
 ## Events
 
