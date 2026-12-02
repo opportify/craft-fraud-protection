@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
 
+permissions: {}
+
 jobs:
   labeler:
     uses: opportify/.github/.github/workflows/labeler.yml@main
