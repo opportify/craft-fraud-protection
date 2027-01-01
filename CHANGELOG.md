@@ -4,6 +4,12 @@ All notable changes to this plugin are documented in this file. Version headings
 
 ## Unreleased
 
+## 1.1.2 - 2026-12-04
+
+### Changed
+
+- Documented the changelog and release steps in the README. No plugin code changed.
+
 ## 1.1.1 - 2026-12-02
 
 ### Changed
