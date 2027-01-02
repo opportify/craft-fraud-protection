@@ -129,6 +129,11 @@ class Plugin extends BasePlugin
     {
         $dispatcher = Craft::getLogger()->dispatcher;
 
+        // Yii types the dispatcher as nullable: without one there is nowhere to log.
+        if ($dispatcher === null) {
+            return;
+        }
+
         $dispatcher->targets[self::HANDLE] = new MonologTarget([
             'name' => self::HANDLE,
             'categories' => [Screening::LOG_CATEGORY],

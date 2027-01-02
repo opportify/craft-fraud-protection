@@ -203,7 +203,7 @@
 
 <h2>{{ 'Browser signals'|t(t) }}</h2>
 
-<p>{{ 'Loads the Opportify Fraud Protection script on your front-end pages. It observes how visitors interact with your forms, such as typing and pointer movement, to detect bots and fraud, and adds a token to each form. The risk score then includes these signals. The script never submits or changes your forms, and a missing token never stops a submission.'|t(t) }}</p>
+<p>{{ 'Loads the Opportify Fraud Protection script on your front-end pages. It checks how form fields are filled in, along with timing and automation tools, and reads device and browser signals, to detect bots and fraud. It also adds a token to each form. The risk score then includes these signals. The script never submits or changes your forms, and a missing token never stops a submission.'|t(t) }}</p>
 
 {{ forms.booleanMenuField({
     label: 'Enable browser signals'|t(t),
@@ -240,7 +240,7 @@
         : null,
 }) }}
 
-<p class="light">{{ 'Before you turn this on: add your site’s domain to the allowed domains in the [Opportify dashboard](https://app.opportify.ai), otherwise the script cannot start. Update your privacy notice to say that the script observes form interaction, such as typing and pointer movement, to detect bots and fraud, and, with in-flight email validation on, that typed email addresses are sent to Opportify for checking before the form is submitted. If your site sends a Content Security Policy, allow `https://cdn.opportify.ai` in `script-src` and `frame-src`, and `https://api.opportify.ai` and `https://form.opportify.ai` in `connect-src`.'|t(t)|md(inlineOnly=true) }}</p>
+<p class="light">{{ 'Before you turn this on: add your site’s domain to the allowed domains in the [Opportify dashboard](https://app.opportify.ai), otherwise the script cannot start. Update your privacy notice to say that the script checks how form fields are filled in, along with timing and automation tools, and reads device and browser signals, to detect bots and fraud, and, with in-flight email validation on, that typed email addresses are sent to Opportify for checking before the form is submitted. If your site sends a Content Security Policy, allow `https://cdn.opportify.ai` in `script-src` and `frame-src`, and `https://api.opportify.ai` and `https://form.opportify.ai` in `connect-src`.'|t(t)|md(inlineOnly=true) }}</p>
 
 <hr>
 

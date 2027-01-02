@@ -267,7 +267,7 @@ if ($decision->isBlocked()) {
 
 ## Browser Signals
 
-Browser signals are off by default. When you turn them on, the plugin loads the [Opportify Fraud Protection script](https://www.opportify.ai/docs/fraud-protection/js-script/overview) on your front-end pages. The script observes how visitors interact with your forms, such as typing, pointer movement and timing, and checks for automation tools. It adds two hidden fields to every form, `opportifyToken` and `opportifyFormUUID`. When a sign-up, form submission or Commerce payment is checked, the plugin forwards them so the score can include these signals. Payment forms that a gateway's JavaScript submits for you may not post these fields; those checkouts are checked without them.
+Browser signals are off by default. When you turn them on, the plugin loads the [Opportify Fraud Protection script](https://www.opportify.ai/docs/fraud-protection/js-script/overview) on your front-end pages. The script checks how form fields are filled in, along with timing and automation tools, and reads device and browser signals, to detect bots and fraud. It adds two hidden fields to every form, `opportifyToken` and `opportifyFormUUID`. When a sign-up, form submission or Commerce payment is checked, the plugin forwards them so the score can include these signals. Payment forms that a gateway's JavaScript submits for you may not post these fields; those checkouts are checked without them.
 
 The plugin loads the script with submit interception turned off, so it never submits or changes your forms:
 
@@ -308,7 +308,7 @@ A valid address shows nothing. The hints never stop a submission; the server-sid
 
 ### Privacy notice
 
-The script observes form interaction, such as typing and pointer movement, to detect bots and fraud. With in-flight email validation on, it also sends the typed email address to Opportify for checking before the form is submitted. Update your privacy notice to tell visitors about this before you turn browser signals on, and follow your consent requirements. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy).
+The script checks how form fields are filled in, along with timing and automation tools, and reads device and browser signals, to detect bots and fraud. It does not collect mouse movement; see [what the script collects](https://www.opportify.ai/docs/fraud-protection/js-script/data-collection). With in-flight email validation on, it also sends the typed email address to Opportify for checking before the form is submitted. Update your privacy notice to tell visitors about this before you turn browser signals on, and follow your consent requirements. See the [Opportify Privacy Policy](https://www.opportify.ai/legal/privacy-policy).
 
 ### Content Security Policy
 
