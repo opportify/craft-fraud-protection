@@ -8,6 +8,12 @@ All notable changes to this plugin are documented in this file. Version headings
 
 - Corrected the description of the browser script in the settings page, README and Plugin Store text. It said the script observes pointer movement, which the script does not collect. The script checks how form fields are filled in, along with timing and automation tools, and reads device and browser signals. If you copied the earlier wording into your privacy notice, update it; see [what the script collects](https://www.opportify.ai/docs/fraud-protection/js-script/data-collection).
 
+## 1.1.2 - 2026-12-04
+
+### Changed
+
+- Documented the changelog and release steps in the README. No plugin code changed.
+
 ## 1.1.1 - 2026-12-02
 
 ### Changed
