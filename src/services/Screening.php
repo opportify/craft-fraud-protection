@@ -84,8 +84,9 @@ class Screening extends Component
         if (is_string($token) && $token !== '' && is_string($formUuid) && $formUuid !== '') {
             $request->opportifyToken = $token;
             $request->opportifyFormUUID = $formUuid;
+            $origin = $headers->get('Origin');
             $request->origin = RequestContext::originHost(
-                $headers->get('Origin'),
+                is_string($origin) ? $origin : null,
                 Craft::$app->getSites()->getCurrentSite()->getBaseUrl(),
                 $web->getHostName(),
             );
