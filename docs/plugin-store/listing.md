@@ -46,7 +46,7 @@ This plugin is free and open source (MIT). To use it, you need an Opportify acco
 
 ### Optional Browser Signals
 
-Browser Signals are off by default. When you turn them on, the plugin loads the Opportify browser script on front-end pages, with submit interception disabled, and forwards its token with each check so the score can include how visitors interact with your forms. The script observes form interaction, such as typing and pointer movement. Update your privacy notice and follow your consent requirements before you turn it on.
+Browser Signals are off by default. When you turn them on, the plugin loads the Opportify browser script on front-end pages, with submit interception disabled, and forwards its token with each check so the score can include how visitors interact with your forms. The script checks how form fields are filled in, along with timing and automation tools, and reads device and browser signals, to detect bots and fraud. Update your privacy notice and follow your consent requirements before you turn it on.
 
 With Browser Signals on, you can also turn on **in-flight email validation**. The script checks email fields as visitors type and shows a hint before they submit, such as a "Did you mean …?" suggestion they can tap. A valid address shows nothing. Each check uses Email Insights credits, and the typed email address is sent to Opportify before the form is submitted, so mention it in your privacy notice.
 
